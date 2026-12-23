@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Syntax DNA">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Syntax DNA</title>
+<meta name="claude:search" content="英文の設計図（Syntax）と、節・句（Verbal）の表を使いこなすための英文法の練習アプリ。文の分解、品詞と形の見分け、一致、組み立て、書き換えの5種類の問題を解くと、図と表のゲージが埋まる。黄色い背景に赤い Verb のブロックがある、クイズ形式の学習アプリ。">
+<style>
+:root{color-scheme:light;--ink:#1b2150;--sub:#4b517a;--bg:#ffd23f;--soft:#eef1fb;--paper:#fff;--line:#c3caea;
+--verb:#d5161d;--n:#2350d8;--n2:#dfe7ff;--j:#08754c;--j2:#d6f3e5;--v:#935600;--v2:#ffebbd;--ok:#08754c;--ng:#b3123f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Avenir Next","Hiragino Maru Gothic ProN","BIZ UDPGothic",sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#app{max-width:1080px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:800}
+.top h1{display:flex;align-items:center;gap:9px;font-size:25px;white-space:nowrap}h1 img{border-radius:11px}
+h2{font-size:19px;margin:0 0 10px;font-weight:800}
+p{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.top p{font-size:14px;color:var(--sub);text-align:right;line-height:1.35}
+.top b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.home{display:grid;gap:26px}
+.home>*{min-width:0}
+.map{background:var(--paper);border-radius:18px;padding:8px}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-size:11px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.map .hit{cursor:pointer}
+.map .hit:focus-visible{outline:none}
+.map .hit:focus-visible rect:first-child{stroke-width:4}
+.map .red{fill:none;stroke:var(--verb);stroke-width:1.8}
+.map .blue{fill:none;stroke:var(--ink);stroke-width:1.4}
+.modes{display:grid;gap:8px}
+.mode{display:grid;grid-template-columns:6.2em 1fr;align-items:baseline;text-align:left;border:0;border-bottom:3px solid var(--line);background:var(--paper);border-radius:12px;padding:12px 14px}
+.mode b{font-weight:800}.mode span{font-size:14px;color:var(--sub);line-height:1.45}
+.pos{border-radius:16px;overflow:hidden;background:var(--paper);margin-bottom:12px}
+.pos h3{margin:0;padding:7px 14px;color:#fff;font-size:16px}
+.n h3{background:var(--n)}.j h3{background:var(--j)}.v h3{background:var(--v)}
+.cols{display:grid;grid-template-columns:1fr 1.15fr 1.15fr}
+.cols>div{padding:8px 6px;min-width:0}.cols>div+div{border-left:2px solid var(--soft)}
+.cols h4{margin:0 4px 4px;font-size:12px;color:var(--sub);line-height:1.3}
+.cell{display:block;width:100%;min-height:44px;border:0;background:none;text-align:left;padding:5px 4px;font-size:13px;line-height:1.3;border-radius:8px;font-weight:700}
+.n .cell.done{background:var(--n2)}.j .cell.done{background:var(--j2)}.v .cell.done{background:var(--v2)}
+.pips{display:flex;gap:3px;margin-top:3px}
+.pip{width:14px;height:6px;border-radius:3px;background:#d5daef;overflow:hidden}
+.pip i{display:block;height:100%;background:var(--ink)}
+.note{font-size:13px;color:var(--sub);margin-bottom:10px}
+.bar{position:fixed;inset:auto 0 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--ink);z-index:2}
+.go{display:block;width:100%;max-width:560px;margin:auto;min-height:54px;border:0;border-radius:14px;background:var(--verb);color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 #8e0b10}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #8e0b10}
+.go:disabled{background:#747a9f;box-shadow:none;cursor:default}
+.link{border:0;background:none;color:var(--sub);text-decoration:underline;padding:10px 4px;font-size:14px;min-height:44px}
+.quiz{max-width:640px;margin:auto}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.track{flex:1;height:12px;border-radius:6px;background:#fff;overflow:hidden}.track i{display:block;height:100%;background:var(--verb);transition:width .25s}
+.close{width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+.card{background:var(--paper);border-radius:18px;padding:18px 16px;margin:10px 0 16px}
+.en{font-size:21px;line-height:1.75;font-weight:600;overflow-wrap:anywhere}
+.ja{font-size:15px;color:var(--sub);margin-top:6px}
+mark{background:var(--v2);color:inherit;border-bottom:3px solid var(--ink);padding:2px 1px}
+.chunks{display:flex;flex-wrap:wrap;gap:8px}
+.ch{border-radius:10px;padding:5px 9px 3px;background:var(--soft);font-size:18px;font-weight:600;line-height:1.35}
+.ch small{display:block;font-size:12px;font-weight:700;min-height:17px;color:var(--sub)}
+.ch.on{outline:3px solid var(--ink)}
+.ch.t-n{background:var(--n2)}.ch.t-j{background:var(--j2)}.ch.t-v{background:var(--v2)}
+.ch.t-V{background:var(--verb);color:#fff}.ch.t-V small{color:#fff}.ch.miss{box-shadow:0 0 0 3px var(--ng)}
+.ask{font-weight:800;margin:14px 0 8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}
+.opt{min-height:50px;border:0;border-bottom:3px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 12px;font-weight:700;text-align:left;line-height:1.35}
+.opt.ok{background:var(--ok);color:#fff;border-color:#04482f}.opt.ng{background:var(--ng);color:#fff;border-color:#6d0624}
+.opt:disabled{cursor:default}
+.done-steps{display:grid;gap:4px;font-size:15px}
+.frame{display:flex;flex-wrap:wrap;gap:12px 10px}
+.slot>small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+.slot>div{display:flex;flex-wrap:wrap;gap:5px}
+.tile,.hole{min-height:44px;border-radius:9px;padding:6px 11px;font-size:17px;font-weight:700}
+.tile{border:0;border-bottom:3px solid var(--line);background:var(--paper)}
+.frame .tile{background:var(--n2)}
+.hole{display:inline-block;width:46px;border:2px dashed #8f97c4}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:104px;align-content:flex-start}
+.type{width:100%;min-height:54px;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:18px;background:#fff}
+.fb{border-radius:16px;padding:14px 16px;margin-top:16px;background:var(--paper);border-left:8px solid var(--ok)}
+.fb.bad{border-color:var(--ng)}.fb strong{font-size:18px}.fb p{margin-top:5px;font-size:15px}
+dialog{border:0;border-radius:20px;padding:20px;width:min(520px,calc(100vw - 28px));max-height:86dvh;overflow:auto;color:inherit}
+dialog::backdrop{background:rgba(27,33,80,.55)}
+.ex{border-top:2px solid var(--soft);padding:10px 0}.ex .en{font-size:17px;line-height:1.6}
+.dl{margin:12px 0}
+@media(min-width:900px){.home{grid-template-columns:1fr 1fr;align-items:start}.home .tbl{grid-column:2;grid-row:1/3}}
+@media(max-width:360px){.cell{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script id="data">
+// 項目：[名前, 説明]
+const ITEMS={
+sa:['文頭の副詞','文の前に置き、動詞に「いつ・どこで・なぜ」を足す。単語・句・節のどれでもよい。時を表すときは動詞の時制と合わせる（Time Agreement）。'],
+sd:['副詞（単語）','右どなりの副詞か形容詞を強めたり、くわしくしたりする。very highly motivated のように、左から右へかかる。'],
+sj:['形容詞（単語）','主語の名詞の前に置き、名詞をくわしくする。'],
+ss:['Subject（主語）','文の主役。名詞の働きをするものなら、単語でも句でも節でも入る。動詞の形は主語の数に合わせる。'],
+si:['挿入','主語と動詞の間に入る。形容詞句・形容詞節・副詞句が入る。動詞の形を決めるのは、挿入ではなく主語のほう。'],
+sv:['Verb（動詞）','文の中心。時・主語・後ろの形の3つと必ず合わせる。'],
+se:['文末の副詞','動詞のかたまりの後ろに置き、「いつ・どこで・どのように・なぜ」を足す。単語・句・節のどれでもよい。'],
+V1:['V1','S + V。目的語も補語もいらない。後ろに来るのは副詞だけ。'],
+V2:['V2','S + V + C（補語）。S = C の関係になる。be, become, remain, seem, stay など。'],
+V3:['V3','S + V + O（目的語）。動詞のすぐ後ろに名詞が来る。S と O は別のもの。'],
+V4:['V4','S + V + 人 + もの。「人に、ものを〜する」。give, tell, show, teach など。'],
+V5:['V5','S + V + O + C。O = C の関係になる。make, keep, find, leave など。'],
+gt:['Time Agreement','時を表す副詞と、動詞の時制を合わせる。'],
+gs:['S+V Agreement','主語の数と、動詞の形を合わせる。'],
+gv:['Verb Pattern Agreement','動詞ごとに、後ろに置ける形が決まっている。'],
+n1:['that節','that + 文で「〜ということ」。後ろの文に欠けている要素はない。'],
+n2:['if / whether節','「〜かどうか」。主語・補語や前置詞の後では、if ではなく whether を使う。'],
+n3:['疑問詞節（5W1H）','疑問詞 + S + V。文の中に入ると、疑問文の語順にはしない。'],
+n4:['先行詞を含む関係詞','what = the thing which（〜するもの・こと）。whoever（〜する人はだれでも）も同じ仲間。'],
+n5:['不定詞（名詞）','to + 動詞の原形で「〜すること」。'],
+n6:['動名詞','動詞 + ing で「〜すること」。前置詞の後ろに置ける。'],
+n7:['疑問不定詞','疑問詞 + to + 動詞の原形。how to 〜 は「〜のしかた」。'],
+j1:['関係代名詞','who / which / that。前の名詞を説明し、後ろの文は主語か目的語が欠けている。'],
+j2:['関係副詞','where / when / why。前の名詞を説明し、後ろの文に欠けている要素はない。'],
+j3:['不定詞（形容詞）','「〜するための・〜すべき」と前の名詞を説明する。seem などの補語にもなる。'],
+j4:['現在分詞 / 過去分詞','「〜している」なら ing、「〜された」なら過去分詞。名詞を説明するか、補語になる。'],
+j5:['前置詞 + 名詞（形容詞）','前の名詞を説明するか、補語になる。'],
+j6:['同格名詞','名詞をコンマではさみ、前の名詞を言いかえて説明する。'],
+v1:['従位接続詞の節','when, if, because, although など + 文。so 〜 that の that節もここに入る。'],
+v2:['不定詞（副詞）','「〜するために（目的）」「〜して（感情の原因）」「〜するのに」。'],
+v3:['分詞構文','接続詞と主語を省き、動詞を分詞にする。省いた主語は、文の主語と同じ。'],
+v4:['前置詞 + 名詞（副詞）','時・場所・方法などを足す。形容詞や副詞にもかかる。'],
+nS:['S 主語','動詞の前に置き、「〜は・が」になる。'],nO:['O 目的語','動詞の後ろに置き、「〜を・に」になる。'],nC:['C 補語','S = C になる。'],nP:['前置詞の後ろ','前置詞 + 名詞の、名詞の部分に入る。'],nA:['同格','すぐ前の名詞の中身を言う。the fact = that 〜。'],
+aC:['C 補語','S = C、または O = C になる。'],aM:['名詞を修飾','すぐ横の名詞をくわしくする。'],
+vV:['動詞を修飾','いつ・どこで・なぜ・どのように、を動詞に足す。'],vA:['形容詞を修飾','すぐ前の形容詞に、理由や範囲を足す。'],vD:['副詞を修飾','so, enough, far などの副詞に、程度や範囲を足す。']};
+const POS={n:['名詞','Noun',['n1','n2','n3','n4'],['n5','n6','n7'],['nS','nO','nC','nP','nA']],
+j:['形容詞','Adjective',['j1','j2'],['j3','j4','j5','j6'],['aC','aM']],
+v:['副詞','Adverb',['v1'],['v2','v3','v4'],['vV','vA','vD']]};
+// 役割の目印 → [図の項目, ボタンの名前, 色]
+const SLOT={a:['sa','文頭の副詞','v'],d:['sd','副詞（単語）','v'],j:['sj','形容詞（単語）','j'],s:['ss','S 主語','n'],i:['si','挿入','j'],v:['sv','V 動詞','V'],o:['','O 目的語','n'],p:['','O 目的語（人）','n'],c:['','C 補語','j'],e:['se','文末の副詞','v']};
+// 形|役割|文型|かたまり|訳|注目する部分（[ ]の中）
+const SENT=`n1|nO|V3|s:Many researchers/v:believe/o:[that sleep improves memory].|多くの研究者は、睡眠が記憶力を高めると信じている。
+n1|nC|V2|s:The problem/v:is/c:[that the city has too few trees].|問題は、その街に木が少なすぎることだ。
+n1|nS|V2|s:[That he passed the exam]/v:is/c:surprising.|彼が試験に受かったことは驚きだ。
+n1|nA|V3|s:Scientists/v:accept/o:the fact [that the climate is changing].|科学者たちは、気候が変わりつつあるという事実を認めている。
+n1|nA|V3|s:Fans/v:heard/o:the news [that the singer had retired].|ファンは、その歌手が引退したという知らせを聞いた。
+n2|nO|V3|s:Nobody/v:knows/o:[if the plan will work].|その計画がうまくいくかどうか、だれも知らない。
+n2|nS|V1|s:[Whether we succeed]/v:depends/e:on our effort.|私たちが成功するかどうかは、努力しだいだ。
+n2|nP|V1|s:The result/v:depends/e:on [whether people follow the rules].|結果は、人々がルールを守るかどうかで決まる。
+n2|nC|V2|s:The question/v:is/c:[whether we can afford it].|問題は、私たちにそれを買う余裕があるかどうかだ。
+n3|nO|V4|s:The guide/v:showed/p:us/o:[where the old castle stood].|ガイドは、古い城がどこに立っていたかを私たちに示した。
+n3|nC|V2|s:The mystery/v:is/c:[why the birds left the island].|謎は、なぜ鳥たちが島を去ったのかということだ。
+n3|nS|V2|s:[How children learn languages]/v:remains/c:a mystery.|子どもがどのように言語を身につけるのかは、今も謎だ。
+n3|nP|V1|s:The teachers/v:talked/e:about [how the test had changed].|先生たちは、試験がどう変わったかについて話した。
+n4|nS|V3|s:[What she said]/v:changed/o:my life.|彼女が言ったことが、私の人生を変えた。
+n4|nO|V3|s:I/v:bought/o:[what I needed]/e:at the market.|私は必要なものを市場で買った。
+n4|nC|V2|s:This/v:is/c:[what I want].|これが私の欲しいものだ。
+n4|nO|V4|s:The school/v:gives/p:[whoever wins]/o:a gold medal.|学校は、勝った人にはだれにでも金メダルを与える。
+n5|nO|V3|a:This year,/s:the government/v:plans/o:[to build a new airport].|今年、政府は新しい空港を建設することを計画している。
+n5|nC|V2|s:Her dream/v:is/c:[to study abroad].|彼女の夢は留学することだ。
+n5|nS|V3|s:[To learn a language]/v:takes/o:time.|言語を学ぶことには時間がかかる。
+n6|nS|V3|s:[Reading every day]/v:improves/o:your vocabulary.|毎日読むことは語彙力を高める。
+n6|nO|V3|s:He/v:stopped/o:[smoking]/e:last year.|彼は去年、たばこを吸うのをやめた。
+n6|nP|V1|s:The team/v:succeeded/e:in [reducing costs].|そのチームは費用を減らすことに成功した。
+n6|nC|V2|s:My hobby/v:is/c:[taking photos of trains].|私の趣味は電車の写真を撮ることだ。
+n6|nA|V3|s:She/v:has/o:one hobby, [collecting stamps].|彼女には1つの趣味、切手集めがある。
+n7|nO|V4|s:My uncle/v:taught/p:me/o:[how to fix a bike].|おじは私に自転車の直し方を教えてくれた。
+n7|nO|V3|s:We/v:discussed/o:[where to hold the event].|私たちは、どこでイベントを開くべきか話し合った。
+n7|nC|V2|s:The real problem/v:is/c:[what to do next].|本当の問題は、次に何をすべきかだ。
+n7|nS|V2|s:[How to save energy]/v:is/c:an important topic.|エネルギーの節約のしかたは、大切な話題だ。
+j1|aM|V3|s:Students/i:[who study abroad]/v:gain/o:confidence.|留学する学生は自信を得る。
+j1|aM|V5|s:The song/i:[that she wrote]/v:made/o:him/c:famous.|彼女が書いた曲が、彼を有名にした。
+j1|aM|V3|s:The company/i:[which employs 500 people]/v:opened/o:a new office.|500人を雇っているその会社は、新しい事務所を開いた。
+j1|aM|V4|s:The woman/i:[who lives next door]/v:gave/p:us/o:fresh vegetables.|となりに住む女性が、私たちに新鮮な野菜をくれた。
+j2|aM|V3|s:The town/i:[where I grew up]/v:has/o:a beautiful lake.|私が育った町には美しい湖がある。
+j2|aM|V2|s:The day/i:[when the war ended]/v:is/c:a national holiday.|戦争が終わった日は国の祝日だ。
+j2|aM|V2|s:The reason/i:[why he quit]/v:remains/c:unclear.|彼がやめた理由は、はっきりしないままだ。
+j3|aM|V2|s:The best way/i:[to learn English]/v:is/c:to use it every day.|英語を学ぶ最もよい方法は、毎日使うことだ。
+j3|aM|V3|s:The city/v:has/o:a plan [to reduce traffic].|その市には交通量を減らす計画がある。
+j3|aC|V2|s:The patient/v:seems/c:[to be in pain].|その患者は痛みを感じているようだ。
+j4|aM|V2|s:The boy/i:[sitting by the window]/v:is/c:my brother.|窓ぎわに座っている男の子は、私の弟だ。
+j4|aM|V3|s:Products/i:[made in Japan]/v:have/o:a good reputation.|日本で作られた製品は評判がよい。
+j4|aC|V5|s:We/v:kept/o:the engine/c:[running]/e:all night.|私たちは一晩中エンジンを動かし続けた。
+j4|aC|V5|s:I/v:heard/o:my name/c:[called]/e:in the crowd.|私は人ごみの中で自分の名前が呼ばれるのを聞いた。
+j4|aM|V1|s:The water/i:[flowing from the mountain]/v:goes/e:into the lake.|山から流れてくる水は湖に入る。
+j5|aM|V1|s:The book/i:[on the desk]/v:belongs/e:to my sister.|机の上の本は姉のものだ。
+j5|aC|V2|s:This machine/v:is/c:[out of order].|この機械は故障している。
+j5|aM|V1|s:The number/i:[of tourists]/v:increased/e:sharply.|観光客の数は急に増えた。
+j5|aC|V5|s:The news/v:left/o:everyone/c:[in shock].|その知らせは、みんなをぼうぜんとさせた。
+j6|aM|V3|s:Kyoto,/i:[an ancient capital],/v:attracts/o:many visitors.|古都である京都は、多くの観光客を引きつける。
+j6|aM|V4|s:Mr. Sato,/i:[our science teacher],/v:told/p:us/o:a strange story.|理科の先生である佐藤先生が、私たちに不思議な話をした。
+j6|aM|V3|s:Dr. Lee,/i:[an expert on sleep],/v:wrote/o:this report.|睡眠の専門家であるリー博士が、この報告書を書いた。
+v1|vV|V3|a:[When I was a child],/s:I/v:played/o:the piano.|子どものころ、私はピアノを弾いていた。
+v1|vV|V1|a:[Because it rained heavily],/s:the river/v:rose.|大雨が降ったので、川の水位が上がった。
+v1|vV|V3|s:You/v:can borrow/o:my umbrella/e:[if you need it].|必要なら、私の傘を借りていいよ。
+v1|vV|V1|a:[Although the work was hard],/s:nobody/v:complained.|仕事は大変だったが、だれも文句を言わなかった。
+v1|vD|V1|s:He/v:spoke/e:so fast [that nobody understood him].|彼はとても速く話したので、だれも理解できなかった。
+v1|vA|V2|s:I/v:am/c:glad [that you came].|あなたが来てくれてうれしい。
+v2|vV|V1|a:[To pass the exam],/s:she/v:studied/e:every night.|試験に受かるために、彼女は毎晩勉強した。
+v2|vA|V2|s:This river/v:is/c:dangerous [to swim in].|この川は泳ぐのに危険だ。
+v2|vD|V1|s:He/v:woke up/e:early enough [to see the sunrise].|彼は日の出を見られるくらい早く起きた。
+v2|vV|V1|s:The family/v:moved/e:to the city [to find work].|その家族は仕事を見つけるために街へ引っ越した。
+v2|vA|V2|s:We/v:were/c:happy [to hear the news].|私たちはその知らせを聞いてうれしかった。
+v3|vV|V3|a:[Walking along the beach],/s:I/v:found/o:a strange shell.|浜辺を歩いていて、私は変わった貝がらを見つけた。
+v3|vV|V1|a:[Written in simple English],/s:the book/v:sells/e:well.|やさしい英語で書かれているので、その本はよく売れる。
+v3|vV|V2|a:[Not knowing the answer],/s:the student/v:stayed/c:silent.|答えがわからなかったので、その生徒は黙ったままだった。
+v3|vV|V4|a:[Smiling warmly],/s:the nurse/v:handed/p:me/o:a cup of tea.|あたたかくほほえみながら、看護師は私にお茶を手渡した。
+v4|vV|V3|a:[In the morning],/s:fog/v:covers/o:the valley.|朝には霧が谷をおおう。
+v4|vV|V3|s:Smartphones,/i:[in my opinion],/v:waste/o:our time.|私の考えでは、スマートフォンは私たちの時間をむだにする。
+v4|vV|V1|s:The museum/v:opens/e:[at nine o'clock].|その博物館は9時に開く。
+v4|vA|V2|s:He/v:is/c:good [at chess].|彼はチェスが得意だ。
+v4|vD|V1|s:They/v:live/e:far [from the station].|彼らは駅から遠くに住んでいる。
+||V3|d:Very/d:highly/j:motivated/s:students/v:ask/o:good questions.|とても意欲の高い生徒は、よい質問をする。
+||V2|j:Young/s:children/v:are/c:curious.|幼い子どもは好奇心が強い。
+||V5|d:Extremely/j:cold/s:weather/v:makes/o:travel/c:difficult.|極端に寒い天気は、移動を難しくする。
+||V3|a:Last year,/d:newly/j:built/s:schools/v:received/o:more money.|去年、新しく建てられた学校は、より多くのお金を受け取った。
+||V4|j:Good/s:friends/v:tell/p:you/o:the truth.|よい友だちは、あなたに真実を伝える。
+||V5|a:Fortunately,/s:the doctors/v:found/o:the child/c:alive.|幸運にも、医師たちはその子が生きているのを見つけた。
+||V1|d:Surprisingly/j:few/s:people/v:came/e:to the meeting.|驚くほど少ない人しか会議に来なかった。`.split('\n').map(l=>{
+ const [f,role,pat,raw,ja]=l.split('|');
+ const chunks=raw.split('/').map(c=>({k:c[0],t:c.slice(2).replace(/[\[\]]/g,'')}));
+ return {f,role,pat,ja,chunks,marked:raw.split('/').map(c=>c.slice(2)).join(' ')};});
+// 種類|文|選択肢（先頭が正解）|理由
+const AGREE=`gt|I ___ him at the station yesterday.|saw;have seen;see|yesterday は終わった過去の一点。過去形にする。
+gt|She ___ in Tokyo since 2015.|has lived;lived;lives|since は「過去から今まで」。現在完了にする。
+gt|By the time we arrived, the film ___.|had started;has started;starts|着いた過去の時点より、さらに前のこと。過去完了にする。
+gt|I will call you when I ___ home.|get;will get;got|時を表す副詞節では、未来のことも現在形にする。
+gt|Look! The baby ___ now.|is walking;walks;walked|now は今まさに進んでいる動作。現在進行形にする。
+gt|By 2050, the population ___ 100 million.|will have reached;has reached;reached|未来のある時点までに終わること。未来完了にする。
+gt|While I was cooking, the phone ___.|rang;rings;has rung|料理をしていた過去の途中で起きたこと。過去形にする。
+gt|The number of users ___ between 2010 and 2020.|doubled;has doubled;doubles|2010年から2020年は終わった期間。過去形にする。
+gs|The number of students ___ increasing.|is;are;have|主語は students ではなく The number（数）。単数。
+gs|A number of students ___ absent today.|are;is;has|A number of は「多くの」。主語は students で複数。
+gs|The boxes on the table ___ heavy.|are;is;has|on the table は挿入。主語は The boxes で複数。
+gs|Reading books ___ me happy.|makes;make;making|動名詞の主語は単数として扱う。
+gs|What I need ___ more time.|is;are;be|名詞節の主語は、ふつう単数として扱う。
+gs|Each of the rooms ___ a window.|has;have;having|主語は Each（それぞれ1つ）。単数。
+gs|The teacher, together with her students, ___ coming.|is;are;have|together with 〜 は挿入。主語は The teacher で単数。
+gs|People who live in this village ___ long lives.|enjoy;enjoys;enjoying|who の節は挿入。主語は People で複数。
+gv|The report made me ___ my mind.|change;to change;changing|make + O + 動詞の原形。
+gv|We discussed ___.|the problem;about the problem;on the problem|discuss は V3。前置詞なしで目的語を置く。
+gv|He enjoys ___ in the sea.|swimming;to swim;swim|enjoy の目的語は動名詞。
+gv|She explained ___.|the rule to me;me the rule;me about the rule|explain は V4 にできない。explain + もの + to 人。
+gv|The soup smells ___.|good;well;goodness|smell は V2。補語には形容詞を置く。
+gv|My father gave ___.|me a watch;a watch me;to me a watch|give は V4。人 + もの の順にする。
+gv|The noise kept me ___.|awake;to awake;awoke|keep + O + C。補語には形容詞を置く。
+gv|We look forward to ___ you.|seeing;see;saw|この to は前置詞。後ろは動名詞にする。
+gv|They decided ___ early.|to leave;leaving;leave|decide の目的語は不定詞。`.split('\n').map(l=>{const [k,t,o,why]=l.split('|');return {k,t,o:o.split(';'),why}});
+// 使う形|もとの文|正解（; で区切る。先頭が模範解答）|書き出しのヒント
+const WRITE=`n7|I don't know what I should say.|I don't know what to say.|I don't know what
+j4|The man who is standing over there is my uncle.|The man standing over there is my uncle.|The man standing
+v3|When I opened the door, I saw a cat.|Opening the door, I saw a cat.;I saw a cat opening the door.;When opening the door, I saw a cat.|Opening
+v3|Because she was tired, she went to bed early.|Being tired, she went to bed early.;Tired, she went to bed early.|Being
+n5|I hope that I will see you again.|I hope to see you again.|I hope to
+j4|The bridge which was built in 1900 is still used.|The bridge built in 1900 is still used.|The bridge built
+v2|She studied hard so that she could become a doctor.|She studied hard to become a doctor.;She studied hard in order to become a doctor.;She studied hard so as to become a doctor.;To become a doctor, she studied hard.;In order to become a doctor, she studied hard.|She studied hard to
+n6|He is proud that he won the race.|He is proud of winning the race.;He is proud of having won the race.|He is proud of
+j5|The book that is on the desk is mine.|The book on the desk is mine.|The book on
+j6|Kyoto, which is an old capital, is beautiful.|Kyoto, an old capital, is beautiful.|Kyoto, an
+j3|I need a friend who can help me.|I need a friend to help me.|I need a friend to
+v4|While I was in London, I met Ken.|In London, I met Ken.;I met Ken in London.|In London
+j1|The house with a red roof is ours.|The house that has a red roof is ours.;The house which has a red roof is ours.;The house whose roof is red is ours.|The house that
+j2|I remember the town of my birth.|I remember the town where I was born.|I remember the town where
+n1|He admitted stealing the bag.|He admitted that he had stolen the bag.;He admitted that he stole the bag.;He admitted he had stolen the bag.;He admitted he stole the bag.|He admitted that
+n3|I don't know his age.|I don't know how old he is.|I don't know how
+n2|I'm not sure about the truth of the story.|I'm not sure whether the story is true.;I'm not sure if the story is true.;I'm not sure whether the story is true or not.;I'm not sure if the story is true or not.;I'm not sure whether or not the story is true.|I'm not sure whether
+n4|I believe his words.|I believe what he says.;I believe what he said.;I believe what he has said.|I believe what
+v1|During my stay in Paris, I took many photos.|While I was staying in Paris, I took many photos.;While I stayed in Paris, I took many photos.;When I was staying in Paris, I took many photos.;When I stayed in Paris, I took many photos.;While I was in Paris, I took many photos.;When I was in Paris, I took many photos.;I took many photos while I was staying in Paris.;I took many photos when I was staying in Paris.;I took many photos while I stayed in Paris.;I took many photos when I stayed in Paris.;I took many photos while I was in Paris.;I took many photos when I was in Paris.|While I`.split('\n').map(l=>{const [f,t,a,hint]=l.split('|');return {f,t,a:a.split(';'),hint}});
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/n't\b/g,' not').replace(/i'm\b/g,'i am').replace(/[.,!?]/g,' ').trim().replace(/\s+/g,' ');
+// 出題：k は、その問題で伸びる力（項目:技）
+const MODES={parse:['分解','文をかたまりに分け、図のどこに入るか選ぶ'],spot:['見分ける','かたまりの品詞・形・役割を答える'],agree:['一致','時・主語・動詞の後ろの形を合わせる'],build:['組み立て','日本語を見て、図の順に単語を並べる'],write:['書き換え','節を句に、句を節に、自分で書いて直す']};
+const QS=[
+ ...SENT.map(s=>({m:'parse',s,k:[...new Set(s.chunks.map(c=>SLOT[c.k][0]).filter(Boolean)),s.pat].map(x=>x+':parse')})),
+ ...SENT.filter(s=>s.f).map(s=>({m:'spot',s,k:[s.f+':spot',s.role+':spot']})),
+ ...AGREE.map(a=>({m:'agree',a,k:[a.k+':agree']})),
+ ...SENT.map(s=>({m:'build',s,k:[s.f&&s.f+':build',s.pat+':build'].filter(Boolean)})),
+ ...WRITE.map(w=>({m:'write',w,k:[w.f+':write']}))];
+const SKILLS={};for(const q of QS)for(const k of q.k){const [i,m]=k.split(':');(SKILLS[i]??=new Set).add(m)}
+</script>
+<script>
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),KEY='syntax-dna';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lv={};try{lv=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(lv))}catch{}};
+// claude.ai で開いたときは、本人だけの保存場所にも置き、端末をまたいで新しいほうを残す
+let doc,busy=Promise.resolve();
+const sync=()=>doc&&(busy=busy.then(async()=>{
+ const s=await doc.get();
+ if(s.metadata?.fromCache)return;
+ const c=s.exists?JSON.parse(s.data().lv):{};
+ for(const k in c)if(!lv[k]||c[k][1]>lv[k][1])lv[k]=c[k];
+ store();const j=JSON.stringify(lv);
+ if(j!==(s.exists&&s.data().lv))await doc.set({lv:j});
+}).catch(e=>console.warn('保存の同期に失敗',e)));
+const save=()=>{store();sync()};
+const GOAL=2; // 続けて2回正解でゲージが満タン。まちがえると0に戻る
+const level=k=>lv[k]?.[0]||0; // lv[k] = [段階, 記録した時刻]
+const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const allKeys=Object.entries(SKILLS).flatMap(([i,s])=>[...s].map(m=>i+':'+m));
+const full=i=>[...SKILLS[i]].every(m=>level(i+':'+m)>=GOAL);
+const pips=i=>`<span class="pips" role="img" aria-label="${[...SKILLS[i]].map(m=>MODES[m][0]+' '+level(i+':'+m)+'/'+GOAL).join('、')}">${[...SKILLS[i]].map(m=>`<span class="pip"><i style="width:${level(i+':'+m)/GOAL*100}%"></i></span>`).join('')}</span>`;
+
+/* ---------- ホーム：2枚の図 ---------- */
+function map(){
+ const box=(i,x,y,w,h,lines,col,bg)=>`<g class="hit" role="button" tabindex="0" data-item="${i}" aria-label="${ITEMS[i][0]}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${full(i)?bg:'#fff'}" stroke="${col}" stroke-width="2"/>${lines.map((t,n)=>`<text x="${x+w/2}" y="${y+h/2+4+(n-(lines.length-1)/2)*14}" ${n?'style="font-size:9.5px"':''}>${t}</text>`).join('')}</g>`;
+ const lab=(i,x,y,w,t)=>`<g class="hit" role="button" tabindex="0" data-item="${i}" aria-label="${ITEMS[i][0]}"><rect x="${x}" y="${y}" width="${w}" height="22" rx="11" fill="${full(i)?'#ffd9da':'#fff'}" stroke="#d5161d" stroke-width="1.5"/><text x="${x+w/2}" y="${y+15}" style="fill:#b40f16;font-size:10.5px">${t}</text></g>`;
+ const N='#2350d8',J='#08754c',A='#935600',n2='#dfe7ff',j2='#d6f3e5',a2='#ffebbd';
+ return `<svg viewBox="0 0 360 424" role="group" aria-label="英文の設計図。タップすると説明が出ます">
+ <defs><marker id="r" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#d5161d"/></marker><marker id="b" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7z" fill="#1b2150"/></marker>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#d5161d"/><circle cx="2.5" cy="2.5" r="1.1" fill="#f0555a"/></pattern></defs>
+ <rect x="3" y="12" width="354" height="128" rx="14" fill="none" stroke="#8f97c4" stroke-dasharray="4 4"/><rect x="155" y="4" width="50" height="16" fill="#fff"/><text x="180" y="17">主部</text>
+ <rect x="3" y="204" width="354" height="196" rx="14" fill="none" stroke="#8f97c4" stroke-dasharray="4 4"/><rect x="215" y="196" width="50" height="16" fill="#fff"/><text x="240" y="209">述部</text>
+ <path class="red" marker-end="url(#r)" d="M38 104V234"/>
+ <path class="red" marker-end="url(#r)" d="M262 104V158Q262 166 254 166H128Q120 166 120 174V234"/>
+ <path class="red" marker-end="url(#r)" d="M322 262V230Q322 222 314 222H90Q82 222 82 228V234"/>
+ <path class="red" marker-end="url(#r)" d="M82 372V384Q82 390 88 390H208Q214 390 214 384V376"/>
+ <path class="blue" marker-end="url(#b)" d="M94 104V112Q94 118 100 118H132Q138 118 138 112V108"/>
+ <path class="blue" marker-end="url(#b)" d="M148 104V112Q148 118 154 118H186Q192 118 192 112V108"/>
+ <path class="blue" marker-end="url(#b)" d="M202 104V112Q202 118 208 118H238Q244 118 244 112V108"/>
+ ${box('sa',11,34,54,70,['副詞','単語 句 節'],A,a2)}${box('sd',71,34,48,70,['副詞','単語'],A,a2)}${box('sd',125,34,48,70,['副詞','単語'],A,a2)}${box('sj',179,34,48,70,['形容詞','単語'],J,j2)}${box('ss',233,34,56,70,['Subject','名詞'],N,n2)}${box('si',295,34,54,70,['挿入','形 句/節','副 句'],'#8f97c4','#e9edfb')}
+ <g class="hit" role="button" tabindex="0" data-item="sv" aria-label="Verb 動詞"><rect x="12" y="238" width="126" height="134" rx="8" fill="url(#dots)" stroke="#8e0b10" stroke-width="3"/><text x="75" y="314" style="font-size:34px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#a50e14;stroke-width:5px">Verb</text></g>
+ ${['','+ C','+ O','+ 人 + もの','+ O + C'].map((t,n)=>{const i='V'+(n+1),y=238+n*27;return `<g class="hit" role="button" tabindex="0" data-item="${i}" aria-label="文型 ${i} ${t}"><rect x="144" y="${y}" width="138" height="26" rx="5" fill="${full(i)?'#ffd9da':'#fff'}" stroke="#1b2150" stroke-width="1.4"/><text x="164" y="${y+17}">${i}</text><text x="232" y="${y+17}">${t}</text></g>`}).join('')}
+ ${box('se',294,266,56,78,['副詞','単語 句 節'],A,a2)}
+ ${lab('gt',12,148,60,'Time')}${lab('gs',160,155,64,'S + V')}${lab('gv',98,379,100,'Verb Pattern')}</svg>`;
+}
+function home(){
+ const got=allKeys.filter(k=>level(k)>=GOAL).length;
+ const cell=i=>`<button class="cell ${full(i)?'done':''}" data-item="${i}">${ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'')}${pips(i)}</button>`;
+ app.innerHTML=`<header class="top"><h1><img src="icon-180.png" alt="" width="46" height="46">Syntax DNA</h1><p><b>${got}</b> / ${allKeys.length}<br>身についた力</p></header>
+ <div class="home"><section class="map" aria-label="英文の設計図">${map()}</section>
+ <section class="tbl"><h2>Verbal：節と句</h2><p class="note">名前をタップすると説明と例文が出ます。ゲージは「見分ける・組み立て・書き換え」の順で、続けて2回正解すると満タンです。</p>
+ ${Object.entries(POS).map(([p,[ja,en,cl,ph,ro]])=>`<div class="pos ${p}"><h3>${ja} ${en}</h3><div class="cols"><div><h4>役割</h4>${ro.map(cell).join('')}</div><div><h4>節（省略なし）</h4>${cl.map(cell).join('')}</div><div><h4>句（省略あり）</h4>${ph.map(cell).join('')}</div></div></div>`).join('')}</section>
+ <section><h2>種類を選んで練習</h2><div class="modes">${Object.entries(MODES).map(([m,[t,d]])=>`<button class="mode" data-mode="${m}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><button class="link" data-reset>記録を消す</button></section></div>
+ <div class="bar"><button class="go" data-mode="mix">苦手から10問練習する</button></div>`;
+ scrollTo(0,0);
+}
+const markHTML=s=>s.marked.replace('[','<mark>').replace(']','</mark>');
+function detail(i){
+ const ag=AGREE.filter(a=>a.k===i).slice(0,3).map(a=>`<div class="ex"><p class="en">${a.t.replace('___',`<mark>${a.o[0]}</mark>`)}</p><p class="ja">${a.why}</p></div>`);
+ const slot=Object.keys(SLOT).find(k=>SLOT[k][0]===i);
+ const st=SENT.filter(s=>s.f===i||s.role===i||s.pat===i||slot&&s.chunks.some(c=>c.k===slot)).slice(0,3).map(s=>`<div class="ex"><p class="en">${s.f===i||s.role===i?markHTML(s):s.chunks.map(c=>(slot?c.k===slot:'vopc'.includes(c.k))?`<mark>${c.t}</mark>`:c.t).join(' ')}</p><p class="ja">${s.ja}</p></div>`);
+ dlg.innerHTML=`<h2 id="dt">${ITEMS[i][0]}</h2><p>${ITEMS[i][1]}</p><div class="dl">${[...ag,...st].join('')}</div><button class="go" data-focus="${i}">これを練習する</button><button class="link" data-close>閉じる</button>`;
+ dlg.showModal();dlg.scrollTop=0;
+}
+
+/* ---------- 出題 ---------- */
+// shortcut: 復習の間隔（日数）は見ず、力の低い順に出すだけ。長く使って忘れが目立ったら日付を足す
+const pick=(qs,n)=>qs.map(q=>[Math.min(...q.k.map(level))+Math.random()*.9,q]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+let ses,q,st;
+function start(mode,item){
+ let list;
+ if(item){const qs=QS.filter(q=>q.k.some(k=>k.split(':')[0]===item)),ms=[...new Set(qs.map(q=>q.m))];
+  list=ms.flatMap(m=>pick(qs.filter(q=>q.m===m),Math.ceil(8/ms.length)))}
+ else list=mode==='mix'?Object.keys(MODES).flatMap(m=>pick(QS.filter(q=>q.m===m),2)):pick(QS.filter(q=>q.m===mode),10);
+ ses={list,n:0,res:[],mode,item};next();
+}
+function next(){
+ if(ses.n>=ses.list.length)return result();
+ q=ses.list[ses.n];st={step:0,bad:new Set,log:[]};
+ if(q.m==='agree')st.o=shuffle(q.a.o);
+ if(q.m==='build'){st.words=q.s.chunks.flatMap(c=>c.t.split(' '));st.pool=shuffle(st.words.map((_,i)=>i));st.put=[]}
+ draw();scrollTo(0,0);
+}
+function shell(body,foot=''){
+ app.innerHTML=`<div class="quiz"><div class="qtop"><button class="close" data-home aria-label="やめて図に戻る">×</button><div class="track" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="${ses.list.length}" aria-valuenow="${ses.n}"><i style="width:${ses.n/ses.list.length*100}%"></i></div><span>${ses.n+1}/${ses.list.length}</span></div><h2>${MODES[q.m][0]}</h2>${body}</div>${foot}`;
+}
+const opts=o=>`<div class="opts">${o.map(([v,t])=>`<button class="opt" data-ans="${v}">${t}</button>`).join('')}</div>`;
+const fb=(ok,html)=>`<div class="fb ${ok?'':'bad'}" role="status"><strong>${ok?'○ 正解':'× ちがいます'}</strong>${html}</div>`;
+const nextBar=`<div class="bar"><button class="go" data-next>次へ</button></div>`;
+const formOf=f=>'njv'.includes(f[0])?f[0]:'';
+function draw(){({parse:dParse,spot:dSpot,agree:dAgree,build:dBuild,write:dWrite})[q.m]()}
+function finish(html){ // 1問の採点。項目ごとに1回だけ記録する
+ for(const k of q.k)lv[k]=[st.bad.has(k)?0:Math.min(GOAL,level(k)+1),Date.now()];
+ save();const ok=!st.bad.size&&!st.miss;ses.res.push([q,ok]);
+ $('.quiz').insertAdjacentHTML('beforeend',fb(ok,html));
+ $('.bar')?.remove();app.insertAdjacentHTML('beforeend',nextBar);
+ $('.fb').scrollIntoView({block:'nearest'});$('[data-next]').focus({preventScroll:true});
+}
+const miss=k=>{st.miss=true;if(k)st.bad.add(k)};
+
+function dParse(){
+ const c=q.s.chunks,n=st.step;
+ const body=`<div class="card"><div class="chunks">${c.map((x,i)=>`<span class="ch ${i<n?'t-'+SLOT[x.k][2]:''} ${i===n?'on':''} ${st.log[i]===false?'miss':''}"><small>${i<n?SLOT[x.k][1]:i===n?'ここは？':''}</small>${x.t}</span>`).join('')}</div>${n>c.length?`<p class="ja">${q.s.ja}</p>`:''}</div>`;
+ if(n<c.length)shell(body+`<p class="ask">「${c[n].t.replace(/[.,]$/,'')}」は図のどこに入る？</p>`+opts('adjsivoce'.split('').map(k=>[k,SLOT[k][1]])));
+ else if(n===c.length)shell(body+`<p class="ask">この文の動詞のパターンは？</p>`+opts([['V1','V1　後ろなし'],['V2','V2　+ C'],['V3','V3　+ O'],['V4','V4　+ 人 + もの'],['V5','V5　+ O + C']]));
+ else{shell(body);finish(`<p><b>${q.s.pat}</b>：${ITEMS[q.s.pat][1]}</p>${st.log.slice(0,c.length).includes(false)?'<p>赤い枠が、まちがえた所です。</p>':''}`)}
+}
+function aParse(v){
+ const c=q.s.chunks,n=st.step;
+ if(n<c.length){const k=c[n].k,ok=v===(k==='p'?'o':k);st.log[n]=ok;if(!ok)miss(SLOT[k][0]&&SLOT[k][0]+':parse')}
+ else if(v!==q.s.pat)miss(q.s.pat+':parse');
+ st.step++;draw();
+}
+function dSpot(){
+ const s=q.s,p=formOf(s.f),n=st.step,P=POS[p];
+ const line=(t,i)=>`<span>${st.log[i]?'○':'×'} ${t}</span>`;
+ const doneL=[P[0],ITEMS[s.f][0],ITEMS[s.role][0]].slice(0,n).map(line).join('');
+ const body=`<div class="card"><p class="en">${markHTML(s)}</p>${n>2?`<p class="ja">${s.ja}</p>`:''}</div><div class="done-steps" aria-live="polite">${doneL}</div>`;
+ const it=a=>a.map(i=>[i,ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'')]);
+ if(n===0)shell(body+`<p class="ask">印のついた部分の働きは？</p>`+opts(Object.entries(POS).map(([k,x])=>[k,x[0]])));
+ else if(n===1)shell(body+`<p class="ask">${P[0]}の働き。どの形？</p>`+opts(it([...P[2],...P[3]])));
+ else if(n===2)shell(body+`<p class="ask">文の中での役割は？</p>`+opts(it(P[4])));
+ else{shell(body);finish(`<p><b>${ITEMS[s.f][0]}</b>：${ITEMS[s.f][1]}</p><p><b>${ITEMS[s.role][0]}</b>：${ITEMS[s.role][1]}</p>`)}
+}
+function aSpot(v){
+ const s=q.s,ok=v===[formOf(s.f),s.f,s.role][st.step];
+ st.log[st.step]=ok;if(!ok)miss((st.step<2?s.f:s.role)+':spot');
+ st.step++;draw();
+}
+function dAgree(){shell(`<div class="card"><p class="en">${q.a.t.replace('___','<mark>　　　</mark>')}</p></div><p class="ask">空所に入るのは？</p>`+opts(st.o.map((t,i)=>[i,t])))}
+function aAgree(v,b){
+ const ok=st.o[v]===q.a.o[0];if(!ok)miss(q.a.k+':agree');
+ document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(st.o[i]===q.a.o[0])x.classList.add('ok')});if(!ok)b.classList.add('ng');
+ $('mark').textContent=q.a.o[0];
+ finish(`<p><b>${ITEMS[q.a.k][0]}</b>：${q.a.why}</p>`);
+}
+function dBuild(){
+ let i=0;const holes=q.s.chunks.map(c=>`<div class="slot"><small>${SLOT[c.k][1]}</small><div>${c.t.split(' ').map(()=>{const w=st.put[i++];return w===undefined?'<span class="hole"></span>':`<button class="tile" data-back="${i-1}">${st.words[w]}</button>`}).join('')}</div></div>`).join('');
+ shell(`<div class="card"><p>${q.s.ja}</p></div><div class="frame">${holes}</div><p class="ask">単語を前から順にタップ</p><div class="pool">${st.pool.filter(w=>!st.put.includes(w)).map(w=>`<button class="tile" data-put="${w}">${st.words[w]}</button>`).join('')}</div>`,
+ `<div class="bar"><button class="go" data-check ${st.put.length<st.words.length?'disabled':''}>答え合わせ</button></div>`);
+}
+function cBuild(){
+ const ok=st.put.every((w,i)=>st.words[w].toLowerCase()===st.words[i].toLowerCase());
+ if(!ok)q.k.forEach(miss);
+ document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
+ finish(`${ok?'':`<p class="en">${markHTML(q.s)}</p>`}${q.s.f?`<p><b>${ITEMS[q.s.f][0]}</b>：${ITEMS[q.s.f][1]}</p>`:''}<p><b>${q.s.pat}</b>：${ITEMS[q.s.pat][1]}</p>`);
+}
+function dWrite(){
+ const c=['n1','n2','n3','n4','j1','j2','v1'].includes(q.w.f);
+ shell(`<div class="card"><p class="en">${q.w.t}</p></div><label class="ask" for="w" style="display:block">${c?'節':'句'}を使って書き換える：${ITEMS[q.w.f][0]}</label><input class="type" id="w" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="link" data-hint>書き出しのヒントを見る</button>`,
+ `<div class="bar"><button class="go" data-check>答え合わせ</button></div>`);
+ $('#w').focus({preventScroll:true});
+}
+function cWrite(){
+ const i=$('#w'),v=i.value.trim();if(!v||i.disabled)return i.focus();
+ const ok=q.w.a.some(a=>norm(a)===norm(v));if(!ok)miss(q.w.f+':write');
+ i.disabled=true;$('[data-hint]').remove();
+ finish(`${ok?'':`<p>あなたの答え：${esc(v)}</p>`}<p>模範解答：<b>${q.w.a[0]}</b></p><p>${ITEMS[q.w.f][1]}</p>${ok?'':'<p>登録された答えと比べて採点しています。意味と形が合っていれば、別の書き方が正しいこともあります。</p>'}`);
+}
+function result(){
+ const ok=ses.res.filter(r=>r[1]).length,bad=ses.res.filter(r=>!r[1]);
+ const en=q=>q.s?markHTML(q.s):q.a?q.a.t.replace('___',`<mark>${q.a.o[0]}</mark>`):q.w.a[0];
+ app.innerHTML=`<div class="quiz"><h1 tabindex="-1">${ses.res.length}問中 ${ok}問 正解</h1><div class="card">${bad.length?`<h2>もう一度見ておく文</h2>${bad.map(([q])=>`<div class="ex"><p class="en">${en(q)}</p><p class="ja">${q.s?q.s.ja:q.a?q.a.why:ITEMS[q.w.f][0]}</p></div>`).join('')}`:'<p>まちがいはありませんでした。図に戻ると、埋まったゲージを確かめられます。</p>'}</div>${bad.length?'<button class="link" data-retry>まちがえた問題だけやり直す</button>':''}<button class="link" data-again>もう一度練習する</button></div><div class="bar"><button class="go" data-home>図に戻る</button></div>`;
+ scrollTo(0,0);$('h1').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-item],button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.item)detail(d.item);
+ else if(d.mode)start(d.mode);
+ else if(d.focus){dlg.close();start('',d.focus)}
+ else if('close' in d)dlg.close();
+ else if('home' in d)home();
+ else if('next' in d){ses.n++;next()}
+ else if('ans' in d)({parse:aParse,spot:aSpot,agree:aAgree})[q.m](d.ans,b);
+ else if('put' in d){st.put.push(+d.put);draw()}
+ else if('back' in d){st.put.splice(+d.back,1);draw()}
+ else if('check' in d)(q.m==='build'?cBuild:cWrite)();
+ else if('hint' in d){const i=$('#w');i.value=q.w.hint+' ';i.focus()}
+ else if('retry' in d){ses={...ses,list:ses.res.filter(r=>!r[1]).map(r=>r[0]),n:0,res:[]};next()}
+ else if('again' in d)start(ses.mode,ses.item);
+ else if('reset' in d){dlg.innerHTML='<h2 id="dt">練習の記録をすべて消しますか？</h2><p>元に戻せません。</p><div class="dl"><button class="go" data-wipe>記録を消す</button></div><button class="link" data-close>やめる</button>';dlg.showModal()}
+ else if('wipe' in d){for(const k of allKeys)lv[k]=[0,Date.now()];save();dlg.close();home()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('g.hit')){e.preventDefault();detail(e.target.dataset.item)}
+ else if(e.key==='Enter'&&e.target.id==='w'){e.preventDefault();cWrite()}
+});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+home();
+(async()=>{
+ const [db,user]=await Promise.all(['db','user'].map(n=>window.claude?.use?.(n)));
+ const id=db&&user&&await user.id();if(!id)return;
+ doc=db.doc(`data/users/${id}/syntax-dna`);await sync();
+ if($('.home')&&!dlg.open)home();
+})().catch(e=>console.warn('保存場所につながりません',e));
+</script>
+</body>
+</html>
