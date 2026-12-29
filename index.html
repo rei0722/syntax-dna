@@ -91,6 +91,9 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(520px,calc(100vw - 28p
 dialog::backdrop{background:rgba(27,33,80,.55)}
 .ex{border-top:2px solid var(--soft);padding:10px 0}.ex .en{font-size:17px;line-height:1.6}
 .dl{margin:12px 0}
+.ans{background:var(--j2);border-radius:12px;padding:10px 12px;margin-top:10px}.ans small,.sub{display:block;font-size:12px;font-weight:800;color:var(--sub)}.ans .en{font-size:19px;line-height:1.6}
+.fb .sub{margin-top:14px}
+.rows{list-style:none;margin:4px 0 0;padding:0}.rows li{border-top:2px solid var(--soft);padding:7px 0;font-size:14px;line-height:1.5}.rows b{font-size:16px}.rows em{display:block;font-style:normal;font-weight:800;color:var(--ng)}
 @media(min-width:900px){.home{grid-template-columns:1fr 1fr;align-items:start}.home .tbl{grid-column:2;grid-row:1/3}}
 @media(max-width:360px){.cell{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -225,51 +228,71 @@ v4|vD|V1|s:They/v:live/e:far [from the station].|彼らは駅から遠くに住�
  const chunks=raw.split('/').map(c=>({k:c[0],t:c.slice(2).replace(/[\[\]]/g,'')}));
  return {f,role,pat,ja,chunks,marked:raw.split('/').map(c=>c.slice(2)).join(' ')};});
 // 種類|文|選択肢（先頭が正解）|理由
-const AGREE=`gt|I ___ him at the station yesterday.|saw;have seen;see|yesterday は終わった過去の一点。過去形にする。
-gt|She ___ in Tokyo since 2015.|has lived;lived;lives|since は「過去から今まで」。現在完了にする。
-gt|By the time we arrived, the film ___.|had started;has started;starts|着いた過去の時点より、さらに前のこと。過去完了にする。
-gt|I will call you when I ___ home.|get;will get;got|時を表す副詞節では、未来のことも現在形にする。
-gt|Look! The baby ___ now.|is walking;walks;walked|now は今まさに進んでいる動作。現在進行形にする。
-gt|By 2050, the population ___ 100 million.|will have reached;has reached;reached|未来のある時点までに終わること。未来完了にする。
-gt|While I was cooking, the phone ___.|rang;rings;has rung|料理をしていた過去の途中で起きたこと。過去形にする。
-gt|The number of users ___ between 2010 and 2020.|doubled;has doubled;doubles|2010年から2020年は終わった期間。過去形にする。
-gs|The number of students ___ increasing.|is;are;have|主語は students ではなく The number（数）。単数。
-gs|A number of students ___ absent today.|are;is;has|A number of は「多くの」。主語は students で複数。
-gs|The boxes on the table ___ heavy.|are;is;has|on the table は挿入。主語は The boxes で複数。
-gs|Reading books ___ me happy.|makes;make;making|動名詞の主語は単数として扱う。
-gs|What I need ___ more time.|is;are;be|名詞節の主語は、ふつう単数として扱う。
-gs|Each of the rooms ___ a window.|has;have;having|主語は Each（それぞれ1つ）。単数。
-gs|The teacher, together with her students, ___ coming.|is;are;have|together with 〜 は挿入。主語は The teacher で単数。
-gs|People who live in this village ___ long lives.|enjoy;enjoys;enjoying|who の節は挿入。主語は People で複数。
-gv|The report made me ___ my mind.|change;to change;changing|make + O + 動詞の原形。
-gv|We discussed ___.|the problem;about the problem;on the problem|discuss は V3。前置詞なしで目的語を置く。
-gv|He enjoys ___ in the sea.|swimming;to swim;swim|enjoy の目的語は動名詞。
-gv|She explained ___.|the rule to me;me the rule;me about the rule|explain は V4 にできない。explain + もの + to 人。
-gv|The soup smells ___.|good;well;goodness|smell は V2。補語には形容詞を置く。
-gv|My father gave ___.|me a watch;a watch me;to me a watch|give は V4。人 + もの の順にする。
-gv|The noise kept me ___.|awake;to awake;awoke|keep + O + C。補語には形容詞を置く。
-gv|We look forward to ___ you.|seeing;see;saw|この to は前置詞。後ろは動名詞にする。
-gv|They decided ___ early.|to leave;leaving;leave|decide の目的語は不定詞。`.split('\n').map(l=>{const [k,t,o,why]=l.split('|');return {k,t,o:o.split(';'),why}});
+const AGREE=`gt|I ___ him at the station yesterday.|saw;have seen;see|yesterday は終わった過去の一点。過去形にする。|昨日、駅で彼を見た。|have seen（現在完了）は yesterday のような過去の一点と一緒に使えない。see は現在形。
+gt|She ___ in Tokyo since 2015.|has lived;lived;lives|since は「過去から今まで」。現在完了にする。|彼女は2015年から東京に住んでいる。|lived だと「今は住んでいない」話になる。lives（現在形）は since と一緒に使えない。
+gt|By the time we arrived, the film ___.|had started;has started;starts|着いた過去の時点より、さらに前のこと。過去完了にする。|私たちが着いたときには、映画はもう始まっていた。|has started は「今」が基準。starts は現在のことになる。
+gt|I will call you when I ___ home.|get;will get;got|時を表す副詞節では、未来のことも現在形にする。|家に着いたら電話します。|when の中に will は入れない。got は過去で、will call と合わない。
+gt|Look! The baby ___ now.|is walking;walks;walked|now は今まさに進んでいる動作。現在進行形にする。|見て！赤ちゃんが今歩いている。|walks はふだんの習慣。walked は過去。
+gt|By 2050, the population ___ 100 million.|will have reached;has reached;reached|未来のある時点までに終わること。未来完了にする。|2050年までに、人口は1億人に達しているだろう。|has reached は現在まで、reached は過去の話。By 2050 は未来。
+gt|While I was cooking, the phone ___.|rang;rings;has rung|料理をしていた過去の途中で起きたこと。過去形にする。|料理をしている間に、電話が鳴った。|rings は現在。has rung は過去の一場面（while I was cooking）と一緒に使えない。
+gt|The number of users ___ between 2010 and 2020.|doubled;has doubled;doubles|2010年から2020年は終わった期間。過去形にする。|利用者の数は2010年から2020年の間に2倍になった。|has doubled は今まで続く話。doubles はふだんのこと。
+gs|The number of students ___ increasing.|is;are;have|主語は students ではなく The number（数）。単数。|学生の数は増えている。|are / have は複数用。students のすぐ後ろでも、主語は The number。
+gs|A number of students ___ absent today.|are;is;has|A number of は「多くの」。主語は students で複数。|多くの学生が今日は欠席している。|is / has は単数用。The number of（数は単数）と区別する。
+gs|The boxes on the table ___ heavy.|are;is;has|on the table は挿入。主語は The boxes で複数。|テーブルの上の箱は重い。|直前の table につられて is にしない。has は「持っている」で、heavy につながらない。
+gs|Reading books ___ me happy.|makes;make;making|動名詞の主語は単数として扱う。|読書は私を幸せにする。|make は複数の主語用。making だけでは文の動詞になれない。
+gs|What I need ___ more time.|is;are;be|名詞節の主語は、ふつう単数として扱う。|私に必要なのは、もっと時間だ。|後ろが more time でも、主語は What 節（1つのこと）。be は原形なので使えない。
+gs|Each of the rooms ___ a window.|has;have;having|主語は Each（それぞれ1つ）。単数。|どの部屋にも窓が1つある。|rooms につられて have にしない。having だけでは文の動詞になれない。
+gs|The teacher, together with her students, ___ coming.|is;are;have|together with 〜 は挿入。主語は The teacher で単数。|先生は、生徒たちと一緒に来る。|and ではなく together with なので、主語は増えない。are / have にしない。
+gs|People who live in this village ___ long lives.|enjoy;enjoys;enjoying|who の節は挿入。主語は People で複数。|この村に住む人は長生きする。|village につられて enjoys にしない。enjoying だけでは文の動詞になれない。
+gv|The report made me ___ my mind.|change;to change;changing|make + O + 動詞の原形。|その報告で、私は考えを変えた。|make の後ろの O に続く形は、to も ing も付けない原形。
+gv|We discussed ___.|the problem;about the problem;on the problem|discuss は V3。前置詞なしで目的語を置く。|私たちはその問題を話し合った。|「〜について」と訳すので about を付けたくなるが、discuss には要らない。
+gv|He enjoys ___ in the sea.|swimming;to swim;swim|enjoy の目的語は動名詞。|彼は海で泳ぐのを楽しむ。|to swim や swim は enjoy の後ろに置けない。
+gv|She explained ___.|the rule to me;me the rule;me about the rule|explain は V4 にできない。explain + もの + to 人。|彼女はそのルールを私に説明した。|me を先に置く形（人 + もの）は explain では作れない。
+gv|The soup smells ___.|good;well;goodness|smell は V2。補語には形容詞を置く。|そのスープはおいしそうなにおいがする。|well は副詞、goodness は名詞。S = C になるのは形容詞 good。
+gv|My father gave ___.|me a watch;a watch me;to me a watch|give は V4。人 + もの の順にする。|父は私に時計をくれた。|もの + 人 の順にするなら a watch to me。to の位置がずれている形は使えない。
+gv|The noise kept me ___.|awake;to awake;awoke|keep + O + C。補語には形容詞を置く。|その音のせいで、私はずっと起きていた。|to awake は不定詞、awoke は過去形。どちらも補語にならない。
+gv|We look forward to ___ you.|seeing;see;saw|この to は前置詞。後ろは動名詞にする。|あなたに会えるのを楽しみにしています。|to の後ろでも、不定詞の to ではないので see にしない。
+gv|They decided ___ early.|to leave;leaving;leave|decide の目的語は不定詞。|彼らは早く出発することに決めた。|leaving は decide の後ろに置けない。leave だけでは2つ目の動詞になってしまう。`.split('\n').map(l=>{const [k,t,o,why,ja,no]=l.split('|');return {k,t,o:o.split(';'),why,ja,no}});
 // 使う形|もとの文|正解（; で区切る。先頭が模範解答）|書き出しのヒント
-const WRITE=`n7|I don't know what I should say.|I don't know what to say.|I don't know what
-j4|The man who is standing over there is my uncle.|The man standing over there is my uncle.|The man standing
-v3|When I opened the door, I saw a cat.|Opening the door, I saw a cat.;I saw a cat opening the door.;When opening the door, I saw a cat.|Opening
-v3|Because she was tired, she went to bed early.|Being tired, she went to bed early.;Tired, she went to bed early.|Being
-n5|I hope that I will see you again.|I hope to see you again.|I hope to
-j4|The bridge which was built in 1900 is still used.|The bridge built in 1900 is still used.|The bridge built
-v2|She studied hard so that she could become a doctor.|She studied hard to become a doctor.;She studied hard in order to become a doctor.;She studied hard so as to become a doctor.;To become a doctor, she studied hard.;In order to become a doctor, she studied hard.|She studied hard to
-n6|He is proud that he won the race.|He is proud of winning the race.;He is proud of having won the race.|He is proud of
-j5|The book that is on the desk is mine.|The book on the desk is mine.|The book on
-j6|Kyoto, which is an old capital, is beautiful.|Kyoto, an old capital, is beautiful.|Kyoto, an
-j3|I need a friend who can help me.|I need a friend to help me.|I need a friend to
-v4|While I was in London, I met Ken.|In London, I met Ken.;I met Ken in London.|In London
-j1|The house with a red roof is ours.|The house that has a red roof is ours.;The house which has a red roof is ours.;The house whose roof is red is ours.|The house that
-j2|I remember the town of my birth.|I remember the town where I was born.|I remember the town where
-n1|He admitted stealing the bag.|He admitted that he had stolen the bag.;He admitted that he stole the bag.;He admitted he had stolen the bag.;He admitted he stole the bag.|He admitted that
-n3|I don't know his age.|I don't know how old he is.|I don't know how
-n2|I'm not sure about the truth of the story.|I'm not sure whether the story is true.;I'm not sure if the story is true.;I'm not sure whether the story is true or not.;I'm not sure if the story is true or not.;I'm not sure whether or not the story is true.|I'm not sure whether
-n4|I believe his words.|I believe what he says.;I believe what he said.;I believe what he has said.|I believe what
-v1|During my stay in Paris, I took many photos.|While I was staying in Paris, I took many photos.;While I stayed in Paris, I took many photos.;When I was staying in Paris, I took many photos.;When I stayed in Paris, I took many photos.;While I was in Paris, I took many photos.;When I was in Paris, I took many photos.;I took many photos while I was staying in Paris.;I took many photos when I was staying in Paris.;I took many photos while I stayed in Paris.;I took many photos when I stayed in Paris.;I took many photos while I was in Paris.;I took many photos when I was in Paris.|While I`.split('\n').map(l=>{const [f,t,a,hint]=l.split('|');return {f,t,a:a.split(';'),hint}});
+const WRITE=`n7|I don't know what I should say.|I don't know what to say.|I don't know what|何と言えばいいかわからない。|what I should say（疑問詞 + S + should + V）は、what to say（疑問詞 + to + V）に縮められる。
+j4|The man who is standing over there is my uncle.|The man standing over there is my uncle.|The man standing|あそこに立っている男性は私のおじだ。|who is を消して、現在分詞 standing が後ろから The man を説明する。
+v3|When I opened the door, I saw a cat.|Opening the door, I saw a cat.;I saw a cat opening the door.;When opening the door, I saw a cat.|Opening|ドアを開けたら、ネコが見えた。|接続詞 When と主語 I（文の主語と同じ）を消し、opened を Opening にする。
+v3|Because she was tired, she went to bed early.|Being tired, she went to bed early.;Tired, she went to bed early.|Being|疲れていたので、彼女は早く寝た。|Because と she を消し、was を Being にする。Being は省くこともできる。
+n5|I hope that I will see you again.|I hope to see you again.|I hope to|また会えるといいな。|hope の主語と that節の主語が同じなので、that I will see を to see にする。
+j4|The bridge which was built in 1900 is still used.|The bridge built in 1900 is still used.|The bridge built|1900年に造られたその橋は、今も使われている。|which was を消して、過去分詞 built が後ろから The bridge を説明する。
+v2|She studied hard so that she could become a doctor.|She studied hard to become a doctor.;She studied hard in order to become a doctor.;She studied hard so as to become a doctor.;To become a doctor, she studied hard.;In order to become a doctor, she studied hard.|She studied hard to|彼女は医者になるために一生懸命勉強した。|so that she could を to（in order to / so as to）にして「〜するために」を表す。
+n6|He is proud that he won the race.|He is proud of winning the race.;He is proud of having won the race.|He is proud of|彼はレースに勝ったことを誇りに思っている。|be proud that + 文 は、be proud of + 動名詞 にする。that he won → of winning。
+j5|The book that is on the desk is mine.|The book on the desk is mine.|The book on|机の上の本は私のものだ。|that is を消すと、前置詞 + 名詞（on the desk）が後ろから The book を説明する。
+j6|Kyoto, which is an old capital, is beautiful.|Kyoto, an old capital, is beautiful.|Kyoto, an|古い都である京都は美しい。|which is を消すと、同格の名詞 an old capital が残る。コンマはそのまま。
+j3|I need a friend who can help me.|I need a friend to help me.|I need a friend to|私を手伝ってくれる友だちが必要だ。|who can help を to help にすると、不定詞が a friend を説明する。
+v4|While I was in London, I met Ken.|In London, I met Ken.;I met Ken in London.|In London|ロンドンにいる間に、ケンに会った。|While I was を消して、前置詞 in + 場所にする（句）。
+j1|The house with a red roof is ours.|The house that has a red roof is ours.;The house which has a red roof is ours.;The house whose roof is red is ours.|The house that|赤い屋根の家が私たちのだ。|with a red roof（句）を、that has a red roof（関係代名詞の節）にする。with は has になる。
+j2|I remember the town of my birth.|I remember the town where I was born.|I remember the town where|私は自分が生まれた町を覚えている。|of my birth（句）を、関係副詞 where + I was born（節）にする。where の後ろは欠けのない文。
+n1|He admitted stealing the bag.|He admitted that he had stolen the bag.;He admitted that he stole the bag.;He admitted he had stolen the bag.;He admitted he stole the bag.|He admitted that|彼はそのかばんを盗んだことを認めた。|stealing（動名詞）を that + S + V の節にする。盗んだのは認めた時より前なので had stolen。
+n3|I don't know his age.|I don't know how old he is.|I don't know how|彼が何歳か知らない。|his age（名詞）を「彼が何歳か」= how old he is にする。文の中なので語順は S + V。
+n2|I'm not sure about the truth of the story.|I'm not sure whether the story is true.;I'm not sure if the story is true.;I'm not sure whether the story is true or not.;I'm not sure if the story is true or not.;I'm not sure whether or not the story is true.|I'm not sure whether|その話が本当かどうか、よくわからない。|the truth of the story を「その話が本当かどうか」= whether the story is true の節にする。
+n4|I believe his words.|I believe what he says.;I believe what he said.;I believe what he has said.|I believe what|私は彼の言うことを信じる。|his words を、先行詞を含む関係詞 what（〜すること）+ he says の節にする。
+v1|During my stay in Paris, I took many photos.|While I was staying in Paris, I took many photos.;While I stayed in Paris, I took many photos.;When I was staying in Paris, I took many photos.;When I stayed in Paris, I took many photos.;While I was in Paris, I took many photos.;When I was in Paris, I took many photos.;I took many photos while I was staying in Paris.;I took many photos when I was staying in Paris.;I took many photos while I stayed in Paris.;I took many photos when I stayed in Paris.;I took many photos while I was in Paris.;I took many photos when I was in Paris.|While I|パリにいた間、写真をたくさん撮った。|During + 名詞（句）を、While + S + V（節）にする。`.split('\n').map(l=>{const [f,t,a,hint,ja,how]=l.split('|');return {f,t,a:a.split(';'),hint,ja,how}});
+// 形の見分け方（解説に出す）
+const TIPS={n1:'that の後ろが、欠けのない文。全体で「〜ということ」（名詞）。',
+n2:'if / whether で始まり、「〜かどうか」と訳せる。',
+n3:'where・why・how などの後ろに S + V。「どこで〜か・なぜ〜か」。',
+n4:'what = 「〜するもの・こと」、whoever = 「〜する人はだれでも」。前に説明される名詞がない。',
+n5:'to + 原形で「〜すること」。主語・目的語・補語の場所にある。',
+n6:'ing で「〜すること」。主語・目的語・補語・前置詞の後ろにある。',
+n7:'how to / where to / what to で「〜のしかた・どこで／何を〜すべきか」。',
+j1:'直前に名詞があり、who / which / that の後ろの文は主語か目的語が欠けている。',
+j2:'直前に名詞（場所・時・理由）があり、where / when / why の後ろは欠けのない文。',
+j3:'to + 原形が、直前の名詞を説明するか、補語になる。',
+j4:'ing（〜している）や過去分詞（〜された）が、名詞を説明するか、補語になる。',
+j5:'前置詞 + 名詞が、直前の名詞を説明するか、補語になる。',
+j6:'コンマにはさまれた名詞が、前の名詞を言いかえる。',
+v1:'when / if / because / although / that などの後ろに S + V があり、かたまりを取っても文が成り立つ。',
+v2:'to + 原形を取っても文が成り立ち、「〜するために・〜して・〜するのに」と訳せる。',
+v3:'接続詞も主語もなく、ing や過去分詞で始まり、コンマで文につながる。',
+v4:'前置詞 + 名詞を取っても文が成り立ち、時・場所・方法などを足している。'};
+// 分解の解説：そのかたまりが、なぜその場所なのか
+const WHY={a:'主語より前にあり、動詞に「いつ・どこで・なぜ」などを足す。',d:'右どなりの副詞・形容詞を強める。',j:'すぐ後ろの名詞をくわしくする。',s:'「〜は・が」にあたる文の主役。',i:'主語と動詞の間に入って説明を足す。取っても文は成り立つ。',v:'文の中心の動詞。',o:'動詞の後ろの「〜を・に」。主語とは別のもの。',p:'動詞のすぐ後ろの「人に」。後ろに「もの」が続く。',c:'主語または目的語と「＝」の関係になる。',e:'動詞の後ろで「いつ・どこで・どのように・なぜ」を足す。'};
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/n't\b/g,' not').replace(/i'm\b/g,'i am').replace(/[.,!?]/g,' ').trim().replace(/\s+/g,' ');
 // 出題：k は、その問題で伸びる力（項目:技）
 const MODES={parse:['分解','文をかたまりに分け、図のどこに入るか選ぶ'],spot:['見分ける','かたまりの品詞・形・役割を答える'],agree:['一致','時・主語・動詞の後ろの形を合わせる'],build:['組み立て','日本語を見て、図の順に単語を並べる'],write:['書き換え','節を句に、句を節に、自分で書いて直す']};
@@ -370,6 +393,11 @@ function shell(body,foot=''){
 }
 const opts=o=>`<div class="opts">${o.map(([v,t])=>`<button class="opt" data-ans="${v}">${t}</button>`).join('')}</div>`;
 const fb=(ok,html)=>`<div class="fb ${ok?'':'bad'}" role="status"><strong>${ok?'○ 正解':'× ちがいます'}</strong>${html}</div>`;
+const ans=(en,ja)=>`<div class="ans"><small>正解</small><p class="en">${en}</p>${ja?`<p class="ja">${ja}</p>`:''}</div>`;
+const sec=(t,h)=>`<span class="sub">${t}</span>${h}`;
+const short=i=>ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'');
+const rows=(s,log=[])=>`<ul class="rows">${s.chunks.map((c,i)=>`<li><b>${c.t}</b> → <b>${SLOT[c.k][1]}</b><br>${WHY[c.k]}${log[i]&&log[i]!==true?`<em>あなたの答え：${SLOT[log[i]][1]}</em>`:''}</li>`).join('')}</ul>`;
+const about=(i)=>`<p><b>${ITEMS[i][0]}</b>：${ITEMS[i][1]}</p>${TIPS[i]?`<p>見分け方：${TIPS[i]}</p>`:''}`;
 const nextBar=`<div class="bar"><button class="go" data-next>次へ</button></div>`;
 const formOf=f=>'njv'.includes(f[0])?f[0]:'';
 function draw(){({parse:dParse,spot:dSpot,agree:dAgree,build:dBuild,write:dWrite})[q.m]()}
@@ -378,37 +406,37 @@ function finish(html){ // 1問の採点。項目ごとに1回だけ記録する
  save();const ok=!st.bad.size&&!st.miss;ses.res.push([q,ok]);
  $('.quiz').insertAdjacentHTML('beforeend',fb(ok,html));
  $('.bar')?.remove();app.insertAdjacentHTML('beforeend',nextBar);
- $('.fb').scrollIntoView({block:'nearest'});$('[data-next]').focus({preventScroll:true});
+ $('.fb').scrollIntoView({block:'start'});$('[data-next]').focus({preventScroll:true});
 }
 const miss=k=>{st.miss=true;if(k)st.bad.add(k)};
 
 function dParse(){
  const c=q.s.chunks,n=st.step;
- const body=`<div class="card"><div class="chunks">${c.map((x,i)=>`<span class="ch ${i<n?'t-'+SLOT[x.k][2]:''} ${i===n?'on':''} ${st.log[i]===false?'miss':''}"><small>${i<n?SLOT[x.k][1]:i===n?'ここは？':''}</small>${x.t}</span>`).join('')}</div>${n>c.length?`<p class="ja">${q.s.ja}</p>`:''}</div>`;
+ const body=`<div class="card"><div class="chunks">${c.map((x,i)=>`<span class="ch ${i<n?'t-'+SLOT[x.k][2]:''} ${i===n?'on':''} ${st.log[i]&&st.log[i]!==true?'miss':''}"><small>${i<n?SLOT[x.k][1]:i===n?'ここは？':''}</small>${x.t}</span>`).join('')}</div>${n>c.length?`<p class="ja">${q.s.ja}</p>`:''}</div>`;
  if(n<c.length)shell(body+`<p class="ask">「${c[n].t.replace(/[.,]$/,'')}」は図のどこに入る？</p>`+opts('adjsivoce'.split('').map(k=>[k,SLOT[k][1]])));
  else if(n===c.length)shell(body+`<p class="ask">この文の動詞のパターンは？</p>`+opts([['V1','V1　後ろなし'],['V2','V2　+ C'],['V3','V3　+ O'],['V4','V4　+ 人 + もの'],['V5','V5　+ O + C']]));
- else{shell(body);finish(`<p><b>${q.s.pat}</b>：${ITEMS[q.s.pat][1]}</p>${st.log.slice(0,c.length).includes(false)?'<p>赤い枠が、まちがえた所です。</p>':''}`)}
+ else{shell(body);finish(ans(`文型は ${q.s.pat}`,q.s.ja)+(st.pv?`<p>あなたの文型の答え：<b>${st.pv}</b></p>`:'')+sec('かたまりごとの答え',rows(q.s,st.log))+sec('文型',`<p><b>${q.s.pat}</b>：${ITEMS[q.s.pat][1]}</p>`))}
 }
 function aParse(v){
  const c=q.s.chunks,n=st.step;
- if(n<c.length){const k=c[n].k,ok=v===(k==='p'?'o':k);st.log[n]=ok;if(!ok)miss(SLOT[k][0]&&SLOT[k][0]+':parse')}
- else if(v!==q.s.pat)miss(q.s.pat+':parse');
+ if(n<c.length){const k=c[n].k,ok=v===(k==='p'?'o':k);st.log[n]=ok||v;if(!ok)miss(SLOT[k][0]&&SLOT[k][0]+':parse')}
+ else if(v!==q.s.pat){st.pv=v;miss(q.s.pat+':parse')}
  st.step++;draw();
 }
 function dSpot(){
  const s=q.s,p=formOf(s.f),n=st.step,P=POS[p];
- const line=(t,i)=>`<span>${st.log[i]?'○':'×'} ${t}</span>`;
- const doneL=[P[0],ITEMS[s.f][0],ITEMS[s.role][0]].slice(0,n).map(line).join('');
+ const right=[P[0],short(s.f),short(s.role)],name=v=>POS[v]?.[0]||short(v);
+ const doneL=right.slice(0,n).map((t,i)=>`<span>${['働き','形','役割'][i]}：${st.log[i]===true?`○ ${t}`:`× あなた「${name(st.log[i])}」→ 正解「<b>${t}</b>」`}</span>`).join('');
  const body=`<div class="card"><p class="en">${markHTML(s)}</p>${n>2?`<p class="ja">${s.ja}</p>`:''}</div><div class="done-steps" aria-live="polite">${doneL}</div>`;
  const it=a=>a.map(i=>[i,ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'')]);
  if(n===0)shell(body+`<p class="ask">印のついた部分の働きは？</p>`+opts(Object.entries(POS).map(([k,x])=>[k,x[0]])));
  else if(n===1)shell(body+`<p class="ask">${P[0]}の働き。どの形？</p>`+opts(it([...P[2],...P[3]])));
  else if(n===2)shell(body+`<p class="ask">文の中での役割は？</p>`+opts(it(P[4])));
- else{shell(body);finish(`<p><b>${ITEMS[s.f][0]}</b>：${ITEMS[s.f][1]}</p><p><b>${ITEMS[s.role][0]}</b>：${ITEMS[s.role][1]}</p>`)}
+ else{shell(body);finish(ans(`${P[0]}の働き ／ ${short(s.f)} ／ ${short(s.role)}`,s.ja)+sec('形',about(s.f))+sec('役割',about(s.role)))}
 }
 function aSpot(v){
  const s=q.s,ok=v===[formOf(s.f),s.f,s.role][st.step];
- st.log[st.step]=ok;if(!ok)miss((st.step<2?s.f:s.role)+':spot');
+ st.log[st.step]=ok||v;if(!ok)miss((st.step<2?s.f:s.role)+':spot');
  st.step++;draw();
 }
 function dAgree(){shell(`<div class="card"><p class="en">${q.a.t.replace('___','<mark>　　　</mark>')}</p></div><p class="ask">空所に入るのは？</p>`+opts(st.o.map((t,i)=>[i,t])))}
@@ -416,7 +444,7 @@ function aAgree(v,b){
  const ok=st.o[v]===q.a.o[0];if(!ok)miss(q.a.k+':agree');
  document.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(st.o[i]===q.a.o[0])x.classList.add('ok')});if(!ok)b.classList.add('ng');
  $('mark').textContent=q.a.o[0];
- finish(`<p><b>${ITEMS[q.a.k][0]}</b>：${q.a.why}</p>`);
+ finish(ans(q.a.t.replace('___',`<mark>${q.a.o[0]}</mark>`),q.a.ja)+(ok?'':`<p>あなたの答え：<b>${st.o[v]}</b></p>`)+sec('なぜ',`<p>${q.a.why}</p>`)+sec('ほかがだめな理由',`<p>${q.a.no}</p>`)+sec('ルール',about(q.a.k)));
 }
 function dBuild(){
  let i=0;const holes=q.s.chunks.map(c=>`<div class="slot"><small>${SLOT[c.k][1]}</small><div>${c.t.split(' ').map(()=>{const w=st.put[i++];return w===undefined?'<span class="hole"></span>':`<button class="tile" data-back="${i-1}">${st.words[w]}</button>`}).join('')}</div></div>`).join('');
@@ -427,7 +455,7 @@ function cBuild(){
  const ok=st.put.every((w,i)=>st.words[w].toLowerCase()===st.words[i].toLowerCase());
  if(!ok)q.k.forEach(miss);
  document.querySelectorAll('.tile').forEach(b=>b.disabled=true);
- finish(`${ok?'':`<p class="en">${markHTML(q.s)}</p>`}${q.s.f?`<p><b>${ITEMS[q.s.f][0]}</b>：${ITEMS[q.s.f][1]}</p>`:''}<p><b>${q.s.pat}</b>：${ITEMS[q.s.pat][1]}</p>`);
+ finish(ans(markHTML(q.s),q.s.ja)+(ok?'':`<p>あなたの並べ方：${st.put.map(w=>st.words[w]).join(' ')}</p>`)+sec('並び順',rows(q.s))+(q.s.f?sec('印の部分',about(q.s.f)):'')+sec('文型',about(q.s.pat)));
 }
 function dWrite(){
  const c=['n1','n2','n3','n4','j1','j2','v1'].includes(q.w.f);
@@ -439,12 +467,12 @@ function cWrite(){
  const i=$('#w'),v=i.value.trim();if(!v||i.disabled)return i.focus();
  const ok=q.w.a.some(a=>norm(a)===norm(v));if(!ok)miss(q.w.f+':write');
  i.disabled=true;$('[data-hint]').remove();
- finish(`${ok?'':`<p>あなたの答え：${esc(v)}</p>`}<p>模範解答：<b>${q.w.a[0]}</b></p><p>${ITEMS[q.w.f][1]}</p>${ok?'':'<p>登録された答えと比べて採点しています。意味と形が合っていれば、別の書き方が正しいこともあります。</p>'}`);
+ finish(ans(q.w.a[0],q.w.ja)+(ok?'':`<p>あなたの答え：${esc(v)}</p>`)+sec('どう直したか',`<p>もとの文：${q.w.t}</p><p>${q.w.how}</p>`)+(q.w.a[1]?sec('これも正解',`<p>${q.w.a.slice(1,4).join('<br>')}</p>`):'')+sec('使った形',about(q.w.f))+(ok?'':'<p>登録された答えと比べて採点しています。意味と形が合っていれば、別の書き方が正しいこともあります。</p>'));
 }
 function result(){
  const ok=ses.res.filter(r=>r[1]).length,bad=ses.res.filter(r=>!r[1]);
  const en=q=>q.s?markHTML(q.s):q.a?q.a.t.replace('___',`<mark>${q.a.o[0]}</mark>`):q.w.a[0];
- app.innerHTML=`<div class="quiz"><h1 tabindex="-1">${ses.res.length}問中 ${ok}問 正解</h1><div class="card">${bad.length?`<h2>もう一度見ておく文</h2>${bad.map(([q])=>`<div class="ex"><p class="en">${en(q)}</p><p class="ja">${q.s?q.s.ja:q.a?q.a.why:ITEMS[q.w.f][0]}</p></div>`).join('')}`:'<p>まちがいはありませんでした。図に戻ると、埋まったゲージを確かめられます。</p>'}</div>${bad.length?'<button class="link" data-retry>まちがえた問題だけやり直す</button>':''}<button class="link" data-again>もう一度練習する</button></div><div class="bar"><button class="go" data-home>図に戻る</button></div>`;
+ app.innerHTML=`<div class="quiz"><h1 tabindex="-1">${ses.res.length}問中 ${ok}問 正解</h1><div class="card">${bad.length?`<h2>もう一度見ておく文</h2>${bad.map(([q])=>`<div class="ex"><p class="en">${en(q)}</p><p class="ja">${q.s?q.s.ja:q.a?q.a.ja+'<br>'+q.a.why:q.w.ja+'<br>'+q.w.how}</p></div>`).join('')}`:'<p>まちがいはありませんでした。図に戻ると、埋まったゲージを確かめられます。</p>'}</div>${bad.length?'<button class="link" data-retry>まちがえた問題だけやり直す</button>':''}<button class="link" data-again>もう一度練習する</button></div><div class="bar"><button class="go" data-home>図に戻る</button></div>`;
  scrollTo(0,0);$('h1').focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
