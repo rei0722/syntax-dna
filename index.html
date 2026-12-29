@@ -91,6 +91,7 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(520px,calc(100vw - 28p
 dialog::backdrop{background:rgba(27,33,80,.55)}
 .ex{border-top:2px solid var(--soft);padding:10px 0}.ex .en{font-size:17px;line-height:1.6}
 .dl{margin:12px 0}
+.lv{display:flex;gap:6px;margin-bottom:10px}.lv button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-weight:800}.lv button[aria-pressed=true]{background:var(--ink);color:#fff}
 .ans{background:var(--j2);border-radius:12px;padding:10px 12px;margin-top:10px}.ans small,.sub{display:block;font-size:12px;font-weight:800;color:var(--sub)}.ans .en{font-size:19px;line-height:1.6}
 .fb .sub{margin-top:14px}
 .rows{list-style:none;margin:4px 0 0;padding:0}.rows li{border-top:2px solid var(--soft);padding:7px 0;font-size:14px;line-height:1.5}.rows b{font-size:16px}.rows em{display:block;font-style:normal;font-weight:800;color:var(--ng)}
@@ -146,7 +147,9 @@ v:['副詞','Adverb',['v1'],['v2','v3','v4'],['vV','vA','vD']]};
 // 役割の目印 → [図の項目, ボタンの名前, 色]
 const SLOT={a:['sa','文頭の副詞','v'],d:['sd','副詞（単語）','v'],j:['sj','形容詞（単語）','j'],s:['ss','S 主語','n'],i:['si','挿入','j'],v:['sv','V 動詞','V'],o:['','O 目的語','n'],p:['','O 目的語（人）','n'],c:['','C 補語','j'],e:['se','文末の副詞','v']};
 // 形|役割|文型|かたまり|訳|注目する部分（[ ]の中）
-const SENT=`n1|nO|V3|s:Many researchers/v:believe/o:[that sleep improves memory].|多くの研究者は、睡眠が記憶力を高めると信じている。
+// 行の先頭が #1 #2 #3 なら、そこから下のレベル（1 基礎・2 標準・3 応用）
+const lines=t=>{let lv=2;return t.split('\n').flatMap(l=>l[0]==='#'?(lv=+l[1],[]):[[l,lv]])};
+const SENT=lines(`n1|nO|V3|s:Many researchers/v:believe/o:[that sleep improves memory].|多くの研究者は、睡眠が記憶力を高めると信じている。
 n1|nC|V2|s:The problem/v:is/c:[that the city has too few trees].|問題は、その街に木が少なすぎることだ。
 n1|nS|V2|s:[That he passed the exam]/v:is/c:surprising.|彼が試験に受かったことは驚きだ。
 n1|nA|V3|s:Scientists/v:accept/o:the fact [that the climate is changing].|科学者たちは、気候が変わりつつあるという事実を認めている。
@@ -217,18 +220,68 @@ v4|vV|V3|s:Smartphones,/i:[in my opinion],/v:waste/o:our time.|私の考えで�
 v4|vV|V1|s:The museum/v:opens/e:[at nine o'clock].|その博物館は9時に開く。
 v4|vA|V2|s:He/v:is/c:good [at chess].|彼はチェスが得意だ。
 v4|vD|V1|s:They/v:live/e:far [from the station].|彼らは駅から遠くに住んでいる。
+#1
 ||V3|d:Very/d:highly/j:motivated/s:students/v:ask/o:good questions.|とても意欲の高い生徒は、よい質問をする。
 ||V2|j:Young/s:children/v:are/c:curious.|幼い子どもは好奇心が強い。
 ||V5|d:Extremely/j:cold/s:weather/v:makes/o:travel/c:difficult.|極端に寒い天気は、移動を難しくする。
 ||V3|a:Last year,/d:newly/j:built/s:schools/v:received/o:more money.|去年、新しく建てられた学校は、より多くのお金を受け取った。
 ||V4|j:Good/s:friends/v:tell/p:you/o:the truth.|よい友だちは、あなたに真実を伝える。
 ||V5|a:Fortunately,/s:the doctors/v:found/o:the child/c:alive.|幸運にも、医師たちはその子が生きているのを見つけた。
-||V1|d:Surprisingly/j:few/s:people/v:came/e:to the meeting.|驚くほど少ない人しか会議に来なかった。`.split('\n').map(l=>{
+||V1|d:Surprisingly/j:few/s:people/v:came/e:to the meeting.|驚くほど少ない人しか会議に来なかった。
+#1
+||V1|s:Birds/v:sing.|鳥は歌う。
+||V1|s:The baby/v:sleeps/e:well.|赤ちゃんはよく眠る。
+||V1|s:We/v:walk/e:to school.|私たちは歩いて学校へ行く。
+||V2|s:My mother/v:is/c:a nurse.|母は看護師だ。
+||V2|s:The sky/v:became/c:dark.|空は暗くなった。
+||V3|s:I/v:play/o:tennis/e:on Sundays.|私は日曜日にテニスをする。
+||V3|j:Old/s:people/v:like/o:this park.|お年寄りはこの公園が好きだ。
+||V4|s:She/v:sent/p:me/o:a letter.|彼女は私に手紙を送った。
+||V4|s:Mr. Brown/v:teaches/p:us/o:English.|ブラウン先生は私たちに英語を教える。
+||V5|s:The movie/v:made/o:me/c:sad.|その映画は私を悲しくさせた。
+||V5|s:We/v:call/o:the dog/c:Max.|私たちはその犬をマックスと呼ぶ。
+||V3|a:Yesterday,/s:my brother/v:broke/o:a window.|きのう、弟は窓を割った。
+n1|nO|V3|s:I/v:think/o:[that he is kind].|私は彼が親切だと思う。
+n2|nO|V3|s:I/v:wonder/o:[if it will rain].|雨が降るかなと思う。
+n3|nO|V3|s:I/v:know/o:[where she lives].|私は彼女がどこに住んでいるか知っている。
+n4|nO|V3|s:He/v:ate/o:[what I cooked].|彼は私が料理したものを食べた。
+n5|nO|V3|s:I/v:want/o:[to swim].|私は泳ぎたい。
+n6|nO|V3|s:We/v:enjoy/o:[playing soccer].|私たちはサッカーをするのを楽しむ。
+n7|nO|V3|s:I/v:know/o:[how to cook].|私は料理のしかたを知っている。
+j1|aM|V3|s:I/v:have/o:a friend [who speaks French].|私にはフランス語を話す友だちがいる。
+j2|aM|V2|s:This/v:is/c:the house [where I was born].|これは私が生まれた家だ。
+j3|aM|V3|s:I/v:have/o:homework [to do].|私にはやるべき宿題がある。
+j4|aM|V2|s:The girl/i:[singing there]/v:is/c:my sister.|そこで歌っている女の子は私の妹だ。
+j5|aM|V2|s:The cat/i:[under the table]/v:is/c:hungry.|テーブルの下のネコはおなかがすいている。
+j6|aM|V3|s:Ken,/i:[my classmate],/v:plays/o:the guitar.|同級生のケンはギターを弾く。
+v1|vV|V1|s:I/v:stayed/e:home [because I was sick].|病気だったので、私は家にいた。
+v2|vV|V1|s:I/v:got up/e:early [to study].|私は勉強するために早く起きた。
+v3|vV|V3|a:[Seeing me],/s:the dog/v:wagged/o:its tail.|私を見ると、その犬はしっぽを振った。
+v4|vV|V1|s:We/v:met/e:[at the station].|私たちは駅で会った。
+#3
+n1|nS|V2|s:[That the data were incomplete]/v:was/c:obvious to everyone.|データが不完全だということは、だれの目にも明らかだった。
+n2|nP|V3|s:We/v:have/o:no evidence on [whether the drug is safe].|その薬が安全かどうかについて、証拠はない。
+n3|nS|V1|s:[Which method we should choose]/v:depends/e:on the budget.|どの方法を選ぶべきかは、予算しだいだ。
+n4|nP|V1|s:Success/v:depends/e:on [what you do every day].|成功は、毎日何をするかで決まる。
+n5|nS|V5|s:[To ignore the warning signs]/v:would make/o:the situation/c:worse.|危険の兆しを無視すれば、状況は悪化するだろう。
+n6|nP|V4|s:His habit of [interrupting others]/v:caused/p:him/o:trouble.|人の話をさえぎる癖が、彼に面倒を招いた。
+n7|nP|V1|s:Experts/v:disagree/e:about [how to measure happiness].|幸福の測り方について、専門家の意見は分かれている。
+j1|aM|V5|s:The research/i:[whose results surprised us]/v:made/o:the team/c:famous.|結果が私たちを驚かせたその研究は、チームを有名にした。
+j2|aM|V2|s:The extent/i:[to which this is true]/v:remains/c:unclear.|これがどの程度正しいかは、まだはっきりしない。
+j3|aM|V3|s:The government/v:made/o:an effort [to protect the forests].|政府は森を守る努力をした。
+j4|aC|V5|s:The long meeting/v:left/o:us/c:[feeling exhausted].|長い会議で、私たちはくたくたになった。
+j5|aC|V5|s:Researchers/v:consider/o:this discovery/c:[of great importance].|研究者は、この発見をとても重要だと考えている。
+j6|aM|V3|s:Sleep,/i:[a basic need of all animals],/v:affects/o:our memory.|すべての動物に欠かせない睡眠は、記憶に影響する。
+v1|vA|V2|s:I/v:am/c:afraid [that we are too late].|手遅れではないかと心配だ。
+v2|vD|V1|s:The box/v:was/e:too heavy [for me to lift].|その箱は重すぎて、私には持ち上げられなかった。
+v3|vV|V3|a:[Having finished the report],/s:she/v:left/o:the office.|報告書を書き終えて、彼女は会社を出た。
+v3|vV|V1|a:[Compared with last year],/s:sales/v:have risen/e:sharply.|昨年と比べると、売上は急に伸びた。
+v4|vV|V3|a:[Despite the heavy snow],/s:the train/v:kept/o:its schedule.|大雪にもかかわらず、電車は時間どおりだった。`).map(([l,lv])=>{
  const [f,role,pat,raw,ja]=l.split('|');
  const chunks=raw.split('/').map(c=>({k:c[0],t:c.slice(2).replace(/[\[\]]/g,'')}));
- return {f,role,pat,ja,chunks,marked:raw.split('/').map(c=>c.slice(2)).join(' ')};});
+ return {lv,f,role,pat,ja,chunks,marked:raw.split('/').map(c=>c.slice(2)).join(' ')};});
 // 種類|文|選択肢（先頭が正解）|理由
-const AGREE=`gt|I ___ him at the station yesterday.|saw;have seen;see|yesterday は終わった過去の一点。過去形にする。|昨日、駅で彼を見た。|have seen（現在完了）は yesterday のような過去の一点と一緒に使えない。see は現在形。
+const AGREE=lines(`gt|I ___ him at the station yesterday.|saw;have seen;see|yesterday は終わった過去の一点。過去形にする。|昨日、駅で彼を見た。|have seen（現在完了）は yesterday のような過去の一点と一緒に使えない。see は現在形。
 gt|She ___ in Tokyo since 2015.|has lived;lived;lives|since は「過去から今まで」。現在完了にする。|彼女は2015年から東京に住んでいる。|lived だと「今は住んでいない」話になる。lives（現在形）は since と一緒に使えない。
 gt|By the time we arrived, the film ___.|had started;has started;starts|着いた過去の時点より、さらに前のこと。過去完了にする。|私たちが着いたときには、映画はもう始まっていた。|has started は「今」が基準。starts は現在のことになる。
 gt|I will call you when I ___ home.|get;will get;got|時を表す副詞節では、未来のことも現在形にする。|家に着いたら電話します。|when の中に will は入れない。got は過去で、will call と合わない。
@@ -252,9 +305,40 @@ gv|The soup smells ___.|good;well;goodness|smell は V2。補語には形容詞�
 gv|My father gave ___.|me a watch;a watch me;to me a watch|give は V4。人 + もの の順にする。|父は私に時計をくれた。|もの + 人 の順にするなら a watch to me。to の位置がずれている形は使えない。
 gv|The noise kept me ___.|awake;to awake;awoke|keep + O + C。補語には形容詞を置く。|その音のせいで、私はずっと起きていた。|to awake は不定詞、awoke は過去形。どちらも補語にならない。
 gv|We look forward to ___ you.|seeing;see;saw|この to は前置詞。後ろは動名詞にする。|あなたに会えるのを楽しみにしています。|to の後ろでも、不定詞の to ではないので see にしない。
-gv|They decided ___ early.|to leave;leaving;leave|decide の目的語は不定詞。|彼らは早く出発することに決めた。|leaving は decide の後ろに置けない。leave だけでは2つ目の動詞になってしまう。`.split('\n').map(l=>{const [k,t,o,why,ja,no]=l.split('|');return {k,t,o:o.split(';'),why,ja,no}});
+gv|They decided ___ early.|to leave;leaving;leave|decide の目的語は不定詞。|彼らは早く出発することに決めた。|leaving は decide の後ろに置けない。leave だけでは2つ目の動詞になってしまう。
+#1
+gs|He ___ tennis every day.|plays;play;playing|主語が He（3人称単数）の現在形は、動詞に s を付ける。|彼は毎日テニスをする。|play は I や they のとき。playing だけでは文の動詞になれない。
+gs|My parents ___ in Osaka.|live;lives;living|主語が複数なので、s を付けない。|両親は大阪に住んでいる。|lives は単数の主語用。living だけでは文の動詞になれない。
+gs|There ___ two cats on the sofa.|are;is;has|There is / are は、後ろの名詞の数に合わせる。|ソファにネコが2匹いる。|is は単数用。has はこの形では使わない。
+gs|Everyone ___ this song.|knows;know;knowing|everyone は単数として扱う。|みんなこの歌を知っている。|人数が多そうでも know にしない。knowing だけでは文の動詞になれない。
+gt|I ___ soccer last Sunday.|played;play;have played|last Sunday は過去の一点なので過去形。|この前の日曜日にサッカーをした。|play は現在のこと。have played は過去の一点と一緒に使えない。
+gt|She ___ a book now.|is reading;reads;read|now は今している最中なので現在進行形。|彼女は今、本を読んでいる。|reads はふだんの習慣。read だけでは今の動作にならない。
+gt|We ___ to Kyoto tomorrow.|will go;went;have gone|tomorrow は未来なので will。|私たちは明日、京都へ行く。|went は過去。have gone は「行ってしまった」。
+gt|I ___ this movie three times.|have seen;am seeing;see|回数で経験を言うときは現在完了。|この映画は3回見たことがある。|am seeing は進行中の話。see はふだんのこと。
+gv|I want ___ a doctor.|to be;being;be|want の目的語は不定詞。|私は医者になりたい。|being は want の後ろに置けない。be だけでは2つ目の動詞になる。
+gv|He finished ___ his room.|cleaning;to clean;clean|finish の目的語は動名詞。|彼は部屋のそうじを終えた。|to clean や clean は finish の後ろに置けない。
+gv|She looks ___.|happy;happily;happiness|look は V2。補語は形容詞。|彼女はうれしそうだ。|happily は副詞、happiness は名詞。
+gv|Please tell ___.|me your name;your name me;to me your name|tell は V4。人 + もの の順。|名前を教えてください。|もの + 人 の順にはできない。人の前に to は付けない。
+gv|Let me ___ you.|help;to help;helping|let + O + 動詞の原形。|手伝わせてください。|let の後ろには to も ing も付けない。
+gv|You can ___ English well.|speak;speaks;to speak|can などの助動詞の後ろは原形。|あなたは英語を上手に話せる。|助動詞の後ろに s や to は付けない。
+#3
+gt|If I ___ rich, I would travel around the world.|were;am;will be|今の事実と違う仮定は、過去形を使う（仮定法過去）。|もしお金持ちなら、世界中を旅するのに。|am や will be は「実際にありえる話」の形。would と合わない。
+gt|If she had left earlier, she ___ the train.|would have caught;would catch;will catch|過去の事実と違う仮定は、would have + 過去分詞。|もっと早く出ていたら、電車に間に合ったのに。|would catch は今の話。will catch は未来の話。
+gt|Hardly ___ the house when it began to rain.|had I left;I had left;did I leave|Hardly が文頭に来ると倒置。先に起きたことは過去完了。|家を出るとすぐに雨が降り出した。|I had left は倒置していない。did I leave では前後の差が出ない。
+gt|This time next week, I ___ on the beach.|will be lying;will lie;am lying|未来のある時点で進行中のことは未来進行形。|来週の今ごろは、浜辺で寝そべっているだろう。|will lie はその時点の「最中」が出ない。am lying は今の話。
+gt|He ___ for two hours when I arrived.|had been waiting;has been waiting;is waiting|過去の時点まで続いていた動作は、過去完了進行形。|私が着いたとき、彼は2時間待っていた。|has been waiting は今まで。is waiting は現在。
+gs|Not only the students but also the teacher ___ surprised.|was;were;have been|not only A but also B は B に合わせる。|生徒だけでなく先生も驚いた。|were や have been は students につられた形。
+gs|Neither of the answers ___ correct.|is;be;being|neither of は、ふつう単数として扱う。|どちらの答えも正しくない。|be は原形、being だけでは文の動詞になれない。
+gs|Two-thirds of the water on Earth's surface ___ salty or more.|is;are;were|分数 of + 名詞は、of の後ろの名詞に合わせる。water は数えないので単数。|地球の表面の水の3分の2以上は塩水だ。|are / were は複数の名詞のとき。
+gs|The data collected from these schools ___ that sleep matters.|show;shows;showing|data はここでは複数扱い。collected from these schools は挿入。|これらの学校のデータは、睡眠が大切だと示している。|shows は単数扱いのとき。学術的な文では data は複数が基本。
+gv|The doctor suggested that he ___ more exercise.|get;gets;got|提案・要求の that節は、動詞の原形（または should + 原形）。|医者は彼にもっと運動するよう勧めた。|主語が he でも gets にしない。got にもしない。
+gv|I remember ___ him at the party, so I know his face.|meeting;to meet;meet|remember + ing は「〜したことを覚えている」。|パーティーで彼に会ったのを覚えているので、顔はわかる。|to meet は「忘れずに会う」でこれからのこと。
+gv|I had my bike ___ yesterday.|repaired;repair;to repair|have + もの + 過去分詞は「〜してもらう」。|きのう自転車を直してもらった。|repair は「もの」が自分で直す意味になる。to repair は使えない。
+gv|She was seen ___ the building.|to enter;enter;entered|see + O + 原形は、受け身にすると to が付く。|彼女はその建物に入るのを見られた。|受け身では原形を残せない。entered では形がつながらない。
+gv|This problem is worth ___.|discussing;to discuss;discussed|be worth の後ろは動名詞。|この問題は話し合う価値がある。|to discuss や discussed は worth の後ろに置けない。
+gv|The heavy rain prevented us ___ out.|from going;to go;go|prevent + O + from + ing。|大雨で外出できなかった。|prevent の後ろに to や原形は置けない。`).map(([l,lv])=>{const [k,t,o,why,ja,no]=l.split('|');return {lv,k,t,o:o.split(';'),why,ja,no}});
 // 使う形|もとの文|正解（; で区切る。先頭が模範解答）|書き出しのヒント
-const WRITE=`n7|I don't know what I should say.|I don't know what to say.|I don't know what|何と言えばいいかわからない。|what I should say（疑問詞 + S + should + V）は、what to say（疑問詞 + to + V）に縮められる。
+const WRITE=lines(`n7|I don't know what I should say.|I don't know what to say.|I don't know what|何と言えばいいかわからない。|what I should say（疑問詞 + S + should + V）は、what to say（疑問詞 + to + V）に縮められる。
 j4|The man who is standing over there is my uncle.|The man standing over there is my uncle.|The man standing|あそこに立っている男性は私のおじだ。|who is を消して、現在分詞 standing が後ろから The man を説明する。
 v3|When I opened the door, I saw a cat.|Opening the door, I saw a cat.;I saw a cat opening the door.;When opening the door, I saw a cat.|Opening|ドアを開けたら、ネコが見えた。|接続詞 When と主語 I（文の主語と同じ）を消し、opened を Opening にする。
 v3|Because she was tired, she went to bed early.|Being tired, she went to bed early.;Tired, she went to bed early.|Being|疲れていたので、彼女は早く寝た。|Because と she を消し、was を Being にする。Being は省くこともできる。
@@ -272,7 +356,29 @@ n1|He admitted stealing the bag.|He admitted that he had stolen the bag.;He admi
 n3|I don't know his age.|I don't know how old he is.|I don't know how|彼が何歳か知らない。|his age（名詞）を「彼が何歳か」= how old he is にする。文の中なので語順は S + V。
 n2|I'm not sure about the truth of the story.|I'm not sure whether the story is true.;I'm not sure if the story is true.;I'm not sure whether the story is true or not.;I'm not sure if the story is true or not.;I'm not sure whether or not the story is true.|I'm not sure whether|その話が本当かどうか、よくわからない。|the truth of the story を「その話が本当かどうか」= whether the story is true の節にする。
 n4|I believe his words.|I believe what he says.;I believe what he said.;I believe what he has said.|I believe what|私は彼の言うことを信じる。|his words を、先行詞を含む関係詞 what（〜すること）+ he says の節にする。
-v1|During my stay in Paris, I took many photos.|While I was staying in Paris, I took many photos.;While I stayed in Paris, I took many photos.;When I was staying in Paris, I took many photos.;When I stayed in Paris, I took many photos.;While I was in Paris, I took many photos.;When I was in Paris, I took many photos.;I took many photos while I was staying in Paris.;I took many photos when I was staying in Paris.;I took many photos while I stayed in Paris.;I took many photos when I stayed in Paris.;I took many photos while I was in Paris.;I took many photos when I was in Paris.|While I|パリにいた間、写真をたくさん撮った。|During + 名詞（句）を、While + S + V（節）にする。`.split('\n').map(l=>{const [f,t,a,hint,ja,how]=l.split('|');return {f,t,a:a.split(';'),hint,ja,how}});
+v1|During my stay in Paris, I took many photos.|While I was staying in Paris, I took many photos.;While I stayed in Paris, I took many photos.;When I was staying in Paris, I took many photos.;When I stayed in Paris, I took many photos.;While I was in Paris, I took many photos.;When I was in Paris, I took many photos.;I took many photos while I was staying in Paris.;I took many photos when I was staying in Paris.;I took many photos while I stayed in Paris.;I took many photos when I stayed in Paris.;I took many photos while I was in Paris.;I took many photos when I was in Paris.|While I|パリにいた間、写真をたくさん撮った。|During + 名詞（句）を、While + S + V（節）にする。
+#1
+v2|I went to the library. I wanted to study.|I went to the library to study.;To study, I went to the library.|I went to the library to|私は勉強するために図書館へ行った。|2つの文を、「〜するために」の不定詞 to study で1つにする。
+j1|I have an uncle. He lives in Canada.|I have an uncle who lives in Canada.;I have an uncle that lives in Canada.|I have an uncle who|私にはカナダに住むおじがいる。|He を関係代名詞 who にして、前の名詞 an uncle に続ける。
+n5|I like reading books.|I like to read books.|I like to|私は本を読むのが好きだ。|動名詞 reading を、不定詞 to read にする。
+n6|To swim is fun.|Swimming is fun.|Swimming|泳ぐのは楽しい。|不定詞 To swim を、動名詞 Swimming にする。
+j5|I know the girl who has long hair.|I know the girl with long hair.|I know the girl with|私はその長い髪の女の子を知っている。|who has を with にすると、節が句になる。
+j4|Look at the baby who is sleeping.|Look at the sleeping baby.;Look at the baby sleeping.|Look at the sleeping|眠っている赤ちゃんを見て。|who is を消す。1語だけの分詞は、ふつう名詞の前に置く。
+j3|I want something that I can drink.|I want something to drink.|I want something to|何か飲み物がほしい。|that I can drink を to drink にすると、不定詞が something を説明する。
+v4|When it is summer, we swim in the sea.|In summer, we swim in the sea.;We swim in the sea in summer.|In summer|夏には海で泳ぐ。|When it is summer（節）を、前置詞句 In summer にする。
+v1|He could not come because of his cold.|He could not come because he had a cold.;He could not come because he had caught a cold.;Because he had a cold, he could not come.|He could not come because|彼はかぜのために来られなかった。|because of + 名詞を、because + S + V の節にする。
+j1|I have a dog with blue eyes.|I have a dog that has blue eyes.;I have a dog which has blue eyes.;I have a dog whose eyes are blue.|I have a dog that|私は青い目の犬を飼っている。|with blue eyes（句）を、that has blue eyes（節）にする。
+#3
+j1|This is the problem. We must deal with it.|This is the problem which we must deal with.;This is the problem that we must deal with.;This is the problem we must deal with.;This is the problem with which we must deal.|This is the problem which|これが、私たちが取り組まなければならない問題だ。|it を関係代名詞 which にする。前置詞 with は後ろに残すか、which の前に置く。
+v3|Because he had not slept well, he felt tired.|Not having slept well, he felt tired.|Not having|よく眠れなかったので、彼は疲れを感じた。|Because と he を消す。not は分詞の前に置き、主節より前のことなので having slept にする。
+v1|Despite his illness, he attended the meeting.|Although he was ill, he attended the meeting.;Though he was ill, he attended the meeting.;Although he was sick, he attended the meeting.;Though he was sick, he attended the meeting.;He attended the meeting although he was ill.|Although|病気にもかかわらず、彼は会議に出た。|前置詞 Despite + 名詞を、接続詞 Although + S + V の節にする。
+v3|After he had finished his work, he went home.|Having finished his work, he went home.;After finishing his work, he went home.;After having finished his work, he went home.|Having|仕事を終えてから、彼は帰宅した。|After と he を消す。主節より前のことなので Having + 過去分詞。
+v3|As it was fine, we went for a walk.|It being fine, we went for a walk.|It being|天気がよかったので、散歩に行った。|接続詞 As を消す。主語 It は文の主語と違うので残す（独立分詞構文）。
+n1|It seems that she knows the secret.|She seems to know the secret.|She seems to|彼女は秘密を知っているようだ。|It seems that + S + V は、S seems to + 原形にできる。
+v2|The tea was so hot that I could not drink it.|The tea was too hot to drink.;The tea was too hot for me to drink.|The tea was too|お茶は熱すぎて飲めなかった。|so ～ that ... cannot は too ～ to にする。it は文の主語と同じなので消す。
+n6|I am sure that he will pass.|I am sure of his passing.;I am sure of him passing.|I am sure of|彼はきっと合格する。|be sure that + 文は、be sure of + 動名詞。主語は his で表す。
+j2|Tell me the way in which you solved it.|Tell me how you solved it.|Tell me how|どうやって解いたか教えて。|the way in which は how にまとめられる。the way と how は並べない。
+n4|The thing that surprised me was his age.|What surprised me was his age.|What surprised|私が驚いたのは彼の年齢だった。|The thing that を、先行詞を含む関係詞 What にする。`).map(([l,lv])=>{const [f,t,a,hint,ja,how]=l.split('|');return {lv,f,t,a:a.split(';'),hint,ja,how}});
 // 形の見分け方（解説に出す）
 const TIPS={n1:'that の後ろが、欠けのない文。全体で「〜ということ」（名詞）。',
 n2:'if / whether で始まり、「〜かどうか」と訳せる。',
@@ -302,11 +408,14 @@ const QS=[
  ...AGREE.map(a=>({m:'agree',a,k:[a.k+':agree']})),
  ...SENT.map(s=>({m:'build',s,k:[s.f&&s.f+':build',s.pat+':build'].filter(Boolean)})),
  ...WRITE.map(w=>({m:'write',w,k:[w.f+':write']}))];
+for(const q of QS)q.lv=(q.s||q.a||q.w).lv;
+const LEVELS=['全部','基礎','標準','応用'];
 const SKILLS={};for(const q of QS)for(const k of q.k){const [i,m]=k.split(':');(SKILLS[i]??=new Set).add(m)}
 </script>
 <script>
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),KEY='syntax-dna';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LVKEY=KEY+'-level';let diff=0;try{diff=+localStorage.getItem(LVKEY)||0}catch{}
 let lv={};try{lv=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(lv))}catch{}};
 // claude.ai で開いたときは、本人だけの保存場所にも置き、端末をまたいで新しいほうを残す
@@ -357,8 +466,8 @@ function home(){
  <div class="home"><section class="map" aria-label="英文の設計図">${map()}</section>
  <section class="tbl"><h2>Verbal：節と句</h2><p class="note">名前をタップすると説明と例文が出ます。ゲージは「見分ける・組み立て・書き換え」の順で、続けて2回正解すると満タンです。</p>
  ${Object.entries(POS).map(([p,[ja,en,cl,ph,ro]])=>`<div class="pos ${p}"><h3>${ja} ${en}</h3><div class="cols"><div><h4>役割</h4>${ro.map(cell).join('')}</div><div><h4>節（省略なし）</h4>${cl.map(cell).join('')}</div><div><h4>句（省略あり）</h4>${ph.map(cell).join('')}</div></div></div>`).join('')}</section>
- <section><h2>種類を選んで練習</h2><div class="modes">${Object.entries(MODES).map(([m,[t,d]])=>`<button class="mode" data-mode="${m}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><button class="link" data-reset>記録を消す</button></section></div>
- <div class="bar"><button class="go" data-mode="mix">苦手から10問練習する</button></div>`;
+ <section><h2>レベル</h2><div class="lv" role="group" aria-label="レベル">${LEVELS.map((t,i)=>`<button data-lv="${i}" aria-pressed="${diff===i}">${t}</button>`).join('')}</div><h2>種類を選んで練習</h2><div class="modes">${Object.entries(MODES).map(([m,[t,d]])=>`<button class="mode" data-mode="${m}"><b>${t}</b><span>${d}</span></button>`).join('')}</div><button class="link" data-reset>記録を消す</button></section></div>
+ <div class="bar"><button class="go" data-mode="mix">苦手から10問練習する（${LEVELS[diff]}）</button></div>`;
  scrollTo(0,0);
 }
 const markHTML=s=>s.marked.replace('[','<mark>').replace(']','</mark>');
@@ -378,7 +487,7 @@ function start(mode,item){
  let list;
  if(item){const qs=QS.filter(q=>q.k.some(k=>k.split(':')[0]===item)),ms=[...new Set(qs.map(q=>q.m))];
   list=ms.flatMap(m=>pick(qs.filter(q=>q.m===m),Math.ceil(8/ms.length)))}
- else list=mode==='mix'?Object.keys(MODES).flatMap(m=>pick(QS.filter(q=>q.m===m),2)):pick(QS.filter(q=>q.m===mode),10);
+ else{const pool=QS.filter(q=>!diff||q.lv===diff);list=mode==='mix'?Object.keys(MODES).flatMap(m=>pick(pool.filter(q=>q.m===m),2)):pick(pool.filter(q=>q.m===mode),10)}
  ses={list,n:0,res:[],mode,item};next();
 }
 function next(){
@@ -392,7 +501,14 @@ function shell(body,foot=''){
  app.innerHTML=`<div class="quiz"><div class="qtop"><button class="close" data-home aria-label="やめて図に戻る">×</button><div class="track" role="progressbar" aria-label="進み具合" aria-valuemin="0" aria-valuemax="${ses.list.length}" aria-valuenow="${ses.n}"><i style="width:${ses.n/ses.list.length*100}%"></i></div><span>${ses.n+1}/${ses.list.length}</span></div><h2>${MODES[q.m][0]}</h2>${body}</div>${foot}`;
 }
 const opts=o=>`<div class="opts">${o.map(([v,t])=>`<button class="opt" data-ans="${v}">${t}</button>`).join('')}</div>`;
-const fb=(ok,html)=>`<div class="fb ${ok?'':'bad'}" role="status"><strong>${ok?'○ 正解':'× ちがいます'}</strong>${html}</div>`;
+const fb=(ok,html)=>`<div class="fb ${ok?'':'bad'}" role="status"><strong>${ok?'○ 正解':verdict()}</strong>${html}</div>`;
+// 一部だけ合っているときは、どこが合っていたかを見出しに出す
+function verdict(){
+ if(q.m==='parse'){const n=q.s.chunks.filter((c,i)=>st.log[i]!==true).length;
+  if(!st.pv)return `△ 文型 ${q.s.pat} は正解。かたまりを${n}か所まちがえました`;
+  if(!n)return `△ かたまりは全部正解。文型は ${q.s.pat} です`}
+ if(q.m==='spot'){const n=st.log.filter(x=>x===true).length;if(n)return `△ 3つのうち${n}つ正解`}
+ return '× ちがいます'}
 const ans=(en,ja)=>`<div class="ans"><small>正解</small><p class="en">${en}</p>${ja?`<p class="ja">${ja}</p>`:''}</div>`;
 const sec=(t,h)=>`<span class="sub">${t}</span>${h}`;
 const short=i=>ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'');
@@ -479,6 +595,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-item],button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.item)detail(d.item);
  else if(d.mode)start(d.mode);
+ else if(d.lv){diff=+d.lv;try{localStorage.setItem(LVKEY,diff)}catch{}const y=scrollY;home();scrollTo(0,y);$(`[data-lv="${diff}"]`).focus({preventScroll:true})}
  else if(d.focus){dlg.close();start('',d.focus)}
  else if('close' in d)dlg.close();
  else if('home' in d)home();
