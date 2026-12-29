@@ -273,7 +273,7 @@ j4|aC|V5|s:The long meeting/v:left/o:us/c:[feeling exhausted].|長い会議で�
 j5|aC|V5|s:Researchers/v:consider/o:this discovery/c:[of great importance].|研究者は、この発見をとても重要だと考えている。
 j6|aM|V3|s:Sleep,/i:[a basic need of all animals],/v:affects/o:our memory.|すべての動物に欠かせない睡眠は、記憶に影響する。
 v1|vA|V2|s:I/v:am/c:afraid [that we are too late].|手遅れではないかと心配だ。
-v2|vD|V1|s:The box/v:was/e:too heavy [for me to lift].|その箱は重すぎて、私には持ち上げられなかった。
+v2|vA|V2|s:The box/v:was/c:too heavy [for me to lift].|その箱は重すぎて、私には持ち上げられなかった。
 v3|vV|V3|a:[Having finished the report],/s:she/v:left/o:the office.|報告書を書き終えて、彼女は会社を出た。
 v3|vV|V1|a:[Compared with last year],/s:sales/v:have risen/e:sharply.|昨年と比べると、売上は急に伸びた。
 v4|vV|V3|a:[Despite the heavy snow],/s:the train/v:kept/o:its schedule.|大雪にもかかわらず、電車は時間どおりだった。`).map(([l,lv])=>{
@@ -399,6 +399,9 @@ v3:'接続詞も主語もなく、ing や過去分詞で始まり、コンマで
 v4:'前置詞 + 名詞を取っても文が成り立ち、時・場所・方法などを足している。'};
 // 分解の解説：そのかたまりが、なぜその場所なのか
 const WHY={a:'主語より前にあり、動詞に「いつ・どこで・なぜ」などを足す。',d:'右どなりの副詞・形容詞を強める。',j:'すぐ後ろの名詞をくわしくする。',s:'「〜は・が」にあたる文の主役。',i:'主語と動詞の間に入って説明を足す。取っても文は成り立つ。',v:'文の中心の動詞。',o:'動詞の後ろの「〜を・に」。主語とは別のもの。',p:'動詞のすぐ後ろの「人に」。後ろに「もの」が続く。',c:'主語または目的語と「＝」の関係になる。',e:'動詞の後ろで「いつ・どこで・どのように・なぜ」を足す。'};
+// 分解の判定。文の端の1語の副詞は「副詞（単語）」と答えても正解
+const oneAdv=c=>'ae'.includes(c.k)&&!c.t.includes(' ');
+const parseOk=(c,v)=>v===(c.k==='p'?'o':c.k)||v==='d'&&oneAdv(c);
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/n't\b/g,' not').replace(/i'm\b/g,'i am').replace(/[.,!?]/g,' ').trim().replace(/\s+/g,' ');
 // 出題：k は、その問題で伸びる力（項目:技）
 const MODES={parse:['分解','文をかたまりに分け、図のどこに入るか選ぶ'],spot:['見分ける','かたまりの品詞・形・役割を答える'],agree:['一致','時・主語・動詞の後ろの形を合わせる'],build:['組み立て','日本語を見て、図の順に単語を並べる'],write:['書き換え','節を句に、句を節に、自分で書いて直す']};
@@ -512,7 +515,7 @@ function verdict(){
 const ans=(en,ja)=>`<div class="ans"><small>正解</small><p class="en">${en}</p>${ja?`<p class="ja">${ja}</p>`:''}</div>`;
 const sec=(t,h)=>`<span class="sub">${t}</span>${h}`;
 const short=i=>ITEMS[i][0].replace(/（(名詞|形容詞|副詞)）/,'');
-const rows=(s,log=[])=>`<ul class="rows">${s.chunks.map((c,i)=>`<li><b>${c.t}</b> → <b>${SLOT[c.k][1]}</b><br>${WHY[c.k]}${log[i]&&log[i]!==true?`<em>あなたの答え：${SLOT[log[i]][1]}</em>`:''}</li>`).join('')}</ul>`;
+const rows=(s,log=[])=>`<ul class="rows">${s.chunks.map((c,i)=>`<li><b>${c.t}</b> → <b>${SLOT[c.k][1]}</b><br>${WHY[c.k]}${oneAdv(c)?`1語の副詞なので「副詞（単語）」でも正解。図では位置で「${SLOT[c.k][1]}」の場所に入ります。`:''}${log[i]&&log[i]!==true?`<em>あなたの答え：${SLOT[log[i]][1]}</em>`:''}</li>`).join('')}</ul>`;
 const about=(i)=>`<p><b>${ITEMS[i][0]}</b>：${ITEMS[i][1]}</p>${TIPS[i]?`<p>見分け方：${TIPS[i]}</p>`:''}`;
 const nextBar=`<div class="bar"><button class="go" data-next>次へ</button></div>`;
 const formOf=f=>'njv'.includes(f[0])?f[0]:'';
@@ -535,7 +538,7 @@ function dParse(){
 }
 function aParse(v){
  const c=q.s.chunks,n=st.step;
- if(n<c.length){const k=c[n].k,ok=v===(k==='p'?'o':k);st.log[n]=ok||v;if(!ok)miss(SLOT[k][0]&&SLOT[k][0]+':parse')}
+ if(n<c.length){const k=c[n].k,ok=parseOk(c[n],v);st.log[n]=ok||v;if(!ok)miss(SLOT[k][0]&&SLOT[k][0]+':parse')}
  else if(v!==q.s.pat){st.pv=v;miss(q.s.pat+':parse')}
  st.step++;draw();
 }
